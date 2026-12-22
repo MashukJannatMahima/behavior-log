@@ -46,6 +46,8 @@ header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1
 .brand img{width:28px;height:28px;border-radius:7px;align-self:center}
 .brand .short{display:none}
 .modebar{display:flex;align-items:center;gap:10px}
+.langbtn{border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:700 .86rem var(--f-body);padding:0 12px;border-radius:999px;cursor:pointer;min-height:42px;white-space:nowrap}
+.langbtn:hover{border-color:var(--accent)}
 .seg{display:inline-flex;background:var(--sunk);padding:3px;border-radius:999px;border:1px solid var(--line)}
 .seg button{border:0;background:transparent;color:var(--muted);font:700 .92rem var(--f-body);padding:7px 15px;border-radius:999px;cursor:pointer;min-height:36px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -56,6 +58,8 @@ header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1
   .brand h1{font-size:1rem;white-space:nowrap}
   .modebar{flex:none}
   .seg button{padding:6px 11px;font-size:.86rem}
+  .langbtn{padding:0 9px;font-size:.8rem}
+  .modebar{gap:6px}
   .hrow{gap:8px 12px}
   nav{width:100%} nav button{flex:1;padding-inline:6px}
 }
@@ -149,13 +153,17 @@ tr.ex td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
 .tag{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 
 /* Graphs */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.stat,.charts>*{min-width:0}
+.stat .label{overflow-wrap:anywhere}
 .stat{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
 .stat b{display:block;font-family:var(--f-mono);font-size:1.5rem;font-variant-numeric:tabular-nums}
 .chartbox{position:relative;height:300px}
 .charts{display:grid;gap:16px}
 .filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-.filters .field{min-width:180px}
+.filters .field{min-width:min(180px,100%);flex:1 1 180px}
+.view{min-width:0}
+select{max-width:100%}
 
 /* Setup */
 .beh{display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,.8fr) auto;gap:10px;align-items:start;padding-block:14px;border-bottom:1px solid var(--line)}
@@ -168,37 +176,38 @@ tr.ex td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
 
 <header>
   <div class="wrap hrow">
-    <div class="brand"><img src="icons/icon-192.png" alt=""><h1><span class="long">Behavior Observation Log</span><span class="short">Behavior Log</span></h1><small id="storeLine">Loading…</small></div>
-    <div class="modebar" role="group" aria-label="Who are you observing?">
-      <span class="label">Observing</span>
+    <div class="brand"><img src="icons/icon-192.png" alt=""><h1><span class="long" data-i18n="app.long">Behavior Observation Log</span><span class="short" data-i18n="app.short">Behavior Log</span></h1><small id="storeLine">Loading…</small></div>
+    <div class="modebar" role="group" data-i18n-aria="hdr.who" aria-label="Who are you observing?">
+      <span class="label" data-i18n="hdr.observing">Observing</span>
       <div class="seg" id="modeSeg">
-        <button type="button" data-mode="student" aria-pressed="true">Student</button>
-        <button type="button" data-mode="teacher" aria-pressed="false">Teacher</button>
+        <button type="button" data-mode="student" aria-pressed="true" data-i18n="mode.student">Student</button>
+        <button type="button" data-mode="teacher" aria-pressed="false" data-i18n="mode.teacher">Teacher</button>
       </div>
+      <button type="button" class="langbtn" id="langBtn" data-i18n-aria="lang.aria" aria-label="Language / 語言">中文</button>
     </div>
-    <nav role="tablist" aria-label="Sections">
-      <button role="tab" id="tab-record" aria-selected="true" data-view="record">Record<span class="dot" id="recDot" hidden></span></button>
-      <button role="tab" id="tab-data" aria-selected="false" data-view="data">Data</button>
-      <button role="tab" id="tab-graphs" aria-selected="false" data-view="graphs">Graphs</button>
-      <button role="tab" id="tab-setup" aria-selected="false" data-view="setup">Setup</button>
+    <nav role="tablist" data-i18n-aria="hdr.sections" aria-label="Sections">
+      <button role="tab" id="tab-record" aria-selected="true" data-view="record"><span data-i18n="tab.record">Record</span><span class="dot" id="recDot" hidden></span></button>
+      <button role="tab" id="tab-data" aria-selected="false" data-view="data" data-i18n="tab.data">Data</button>
+      <button role="tab" id="tab-graphs" aria-selected="false" data-view="graphs" data-i18n="tab.graphs">Graphs</button>
+      <button role="tab" id="tab-setup" aria-selected="false" data-view="setup" data-i18n="tab.setup">Setup</button>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="notice warn" id="inAppWarn" hidden><span><b>You opened this link inside another app.</b> Installing and saving data may not work here. Tap the menu (⋯) and choose <b>Open in Safari</b> or <b>Open in Chrome</b>, then install from there.</span></div>
-  <div class="notice" id="installBanner" hidden><span id="ibText"></span><div class="acts"><button class="btn primary" id="ibInstall" hidden>Install app</button><button class="btn ghost" id="ibClose">Not now</button></div></div>
-  <div class="notice" id="updNotice" hidden><span>A new version of the app is ready.</span><button class="btn primary" id="bUpdate">Update now</button></div>
-  <div class="notice" id="bakNotice" hidden><span id="bakText"></span><button class="btn" id="bBackup2">Download backup</button></div>
-  <div class="notice" id="exNotice" hidden><span>You're looking at <b>example sessions</b> so you can see how the tables and graphs work. They disappear when you save your first real session.</span></div>
+  <div class="notice warn" id="inAppWarn" hidden><span data-i18n-html="warn.inapp"><b>You opened this link inside another app.</b></span></div>
+  <div class="notice" id="installBanner" hidden><span id="ibText"></span><div class="acts"><button class="btn primary" id="ibInstall" hidden data-i18n="ib.btn">Install app</button><button class="btn ghost" id="ibClose" data-i18n="ib.close">Not now</button></div></div>
+  <div class="notice" id="updNotice" hidden><span data-i18n="upd.text">A new version of the app is ready.</span><button class="btn primary" id="bUpdate" data-i18n="upd.btn">Update now</button></div>
+  <div class="notice" id="bakNotice" hidden><span id="bakText"></span><button class="btn" id="bBackup2" data-i18n="bak.btn">Download backup</button></div>
+  <div class="notice" id="exNotice" hidden><span data-i18n-html="ex.notice"></span></div>
 
   <!-- RECORD -->
   <section id="view-record" class="view" style="display:grid;gap:20px">
-    <div class="notice" id="draftNotice" hidden><span>An unsaved session was restored. It is paused.</span></div>
+    <div class="notice" id="draftNotice" hidden><span data-i18n="draft.notice">An unsaved session was restored. It is paused.</span></div>
     <div class="meta">
-      <label class="field"><span class="label" id="lblSubject">Student</span><input id="mStudent" list="studentList" placeholder="Initials or code, e.g. J.L." autocomplete="off"></label>
-      <label class="field"><span class="label">Setting / activity</span><input id="mSetting" list="settingList" placeholder="e.g. Math small group" autocomplete="off"></label>
-      <label class="field"><span class="label">Observer</span><input id="mObserver" placeholder="Your name" autocomplete="off"></label>
+      <label class="field"><span class="label" id="lblSubject">Student</span><input id="mStudent" list="studentList" placeholder="" autocomplete="off"></label>
+      <label class="field"><span class="label" data-i18n="f.setting">Setting / activity</span><input id="mSetting" list="settingList" data-i18n-ph="ph.setting" placeholder="e.g. Math small group" autocomplete="off"></label>
+      <label class="field"><span class="label" data-i18n="f.observer">Observer</span><input id="mObserver" data-i18n-ph="ph.observer" placeholder="Your name" autocomplete="off"></label>
     </div>
     <datalist id="studentList"></datalist><datalist id="settingList"></datalist>
 
@@ -208,26 +217,26 @@ tr.ex td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
         <div class="time" id="clock" aria-live="off">0:00</div>
       </div>
       <div class="controls">
-        <button class="btn primary" id="bStart">Start session</button>
-        <button class="btn" id="bPause" hidden>Pause</button>
-        <button class="btn live" id="bEnd" hidden>End &amp; save</button>
-        <button class="btn ghost danger" id="bDiscard" hidden>Discard</button>
+        <button class="btn primary" id="bStart" data-i18n="btn.start">Start session</button>
+        <button class="btn" id="bPause" hidden data-i18n="btn.pause">Pause</button>
+        <button class="btn live" id="bEnd" hidden data-i18n="btn.end">End &amp; save</button>
+        <button class="btn ghost danger" id="bDiscard" hidden data-i18n="btn.discard">Discard</button>
       </div>
     </div>
 
     <div>
-      <div class="headrow"><h2>Tap when the behavior happens</h2><span class="muted" id="tileHint" style="font-size:.9rem">Start the session to begin recording.</span></div>
+      <div class="headrow"><h2 data-i18n="rec.heading">Tap when the behavior happens</h2><span class="muted" id="tileHint" style="font-size:.9rem">Start the session to begin recording.</span></div>
       <div class="tiles" id="tiles"></div>
     </div>
 
     <div class="rec-grid">
       <div class="panel">
-        <div class="headrow"><h3>Event log</h3><button class="btn ghost" id="bUndo" disabled>Undo last</button></div>
-        <ul class="log" id="log"><li class="muted">No events yet.</li></ul>
+        <div class="headrow"><h3 data-i18n="log.title">Event log</h3><button class="btn ghost" id="bUndo" disabled data-i18n="btn.undo">Undo last</button></div>
+        <ul class="log" id="log"><li class="muted" data-i18n="log.none">No events yet.</li></ul>
       </div>
       <div class="panel field">
-        <h3 style="margin-bottom:6px">Notes</h3>
-        <span class="muted" style="font-size:.85rem">Antecedents, consequences, anything unusual about today.</span>
+        <h3 style="margin-bottom:6px" data-i18n="notes.title">Notes</h3>
+        <span class="muted" style="font-size:.85rem" data-i18n="notes.hint">Antecedents, consequences, anything unusual about today.</span>
         <textarea id="mNotes" rows="6" placeholder="e.g. Called out mostly during independent work after the transition from recess."></textarea>
       </div>
     </div>
@@ -236,13 +245,13 @@ tr.ex td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
   <!-- DATA -->
   <section id="view-data" class="view" hidden style="display:grid;gap:16px">
     <div class="headrow" style="margin:0">
-      <div><h2>Session data</h2><span class="muted" id="dataCount"></span></div>
+      <div><h2 data-i18n="data.title">Session data</h2><span class="muted" id="dataCount"></span></div>
       <div class="controls">
         <label class="field" style="min-width:170px"><span class="label" id="lblDSubject">Student</span><select id="dStudent"></select></label>
-        <button class="btn primary" id="bExport" style="align-self:end">Download Excel (.xlsx)</button>
+        <button class="btn primary" id="bExport" style="align-self:end" data-i18n="btn.excel">Download Excel (.xlsx)</button>
       </div>
     </div>
-    <p class="muted" style="margin:0;font-size:.9rem">Click any cell to correct it. Changes save when you leave the cell. Durations are minutes:seconds.</p>
+    <p class="muted" style="margin:0;font-size:.9rem" data-i18n="data.help">Click any cell to correct it.</p>
     <div class="tablebox"><table id="table"></table></div>
   </section>
 
@@ -250,13 +259,13 @@ tr.ex td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
   <section id="view-graphs" class="view" hidden style="display:grid;gap:16px">
     <div class="filters">
       <label class="field"><span class="label" id="lblGSubject">Student</span><select id="gStudent"></select></label>
-      <label class="field"><span class="label">Setting</span><select id="gSetting"></select></label>
+      <label class="field"><span class="label" data-i18n="th.setting">Setting</span><select id="gSetting"></select></label>
     </div>
     <div class="stats" id="stats"></div>
     <div class="charts">
-      <div class="panel" id="pRate"><div class="headrow"><div><h3>Frequency behaviors</h3><span class="muted" style="font-size:.85rem">Rate per minute, each session</span></div><button class="btn ghost" data-png="rate">Save as image</button></div><div class="chartbox"><canvas id="cRate"></canvas></div></div>
-      <div class="panel" id="pPct"><div class="headrow"><div><h3>Duration behaviors</h3><span class="muted" style="font-size:.85rem">Percent of session time, each session</span></div><button class="btn ghost" data-png="pct">Save as image</button></div><div class="chartbox"><canvas id="cPct"></canvas></div></div>
-      <div class="panel" id="pSet"><div class="headrow"><div><h3>By setting</h3><span class="muted" style="font-size:.85rem">Average rate per minute in each setting or activity</span></div><button class="btn ghost" data-png="set">Save as image</button></div><div class="chartbox"><canvas id="cSet"></canvas></div></div>
+      <div class="panel" id="pRate"><div class="headrow"><div><h3 data-i18n="chart.freq.title">Frequency behaviors</h3><span class="muted" style="font-size:.85rem" data-i18n="chart.freq.sub">Rate per minute, each session</span></div><button class="btn ghost" data-png="rate" data-i18n="btn.png">Save as image</button></div><div class="chartbox"><canvas id="cRate"></canvas></div></div>
+      <div class="panel" id="pPct"><div class="headrow"><div><h3 data-i18n="chart.dur.title">Duration behaviors</h3><span class="muted" style="font-size:.85rem" data-i18n="chart.dur.sub">Percent of session time, each session</span></div><button class="btn ghost" data-png="pct" data-i18n="btn.png">Save as image</button></div><div class="chartbox"><canvas id="cPct"></canvas></div></div>
+      <div class="panel" id="pSet"><div class="headrow"><div><h3 data-i18n="chart.set.title">By setting</h3><span class="muted" style="font-size:.85rem" data-i18n="chart.set.sub">Average rate per minute in each setting or activity</span></div><button class="btn ghost" data-png="set" data-i18n="btn.png">Save as image</button></div><div class="chartbox"><canvas id="cSet"></canvas></div></div>
     </div>
   </section>
 
@@ -268,38 +277,38 @@ tr.ex td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
     </div>
     <div class="panel" style="padding-block:4px">
       <div id="behList"></div>
-      <div style="padding-block:14px"><button class="btn" id="bAddBeh">+ Add behavior</button></div>
+      <div style="padding-block:14px"><button class="btn" id="bAddBeh" data-i18n="btn.add">+ Add behavior</button></div>
     </div>
-    <h2 style="margin-top:12px">App &amp; backup</h2>
+    <h2 style="margin-top:12px" data-i18n="app.section">App &amp; backup</h2>
     <div class="app-actions">
       <div class="panel" id="installPanel">
-        <h3>Install on this device</h3>
+        <h3 data-i18n="inst.title">Install on this device</h3>
         <p class="muted" id="installText">Add the app to your home screen or desktop. It then opens in its own window and works without internet.</p>
-        <button class="btn primary" id="bInstall" hidden>Install app</button>
+        <button class="btn primary" id="bInstall" hidden data-i18n="ib.btn">Install app</button>
       </div>
       <div class="panel">
-        <h3>Back up your data</h3>
-        <p class="muted">Your records stay on this device only. Download a backup file every week, and keep it somewhere safe like your school drive.</p>
+        <h3 data-i18n="backup.title">Back up your data</h3>
+        <p class="muted" data-i18n="backup.text"></p>
         <p id="lastBak" style="font-weight:700"></p>
-        <button class="btn" id="bBackup">Download backup</button>
+        <button class="btn" id="bBackup" data-i18n="bak.btn">Download backup</button>
       </div>
       <div class="panel">
-        <h3>Restore or move to a new device</h3>
-        <p class="muted">Open a backup file to add its sessions to this device. Sessions already here are kept.</p>
-        <label class="btn file-btn">Open backup file<input type="file" id="fRestore" accept=".json,application/json"></label>
+        <h3 data-i18n="restore.title">Restore or move to a new device</h3>
+        <p class="muted" data-i18n="restore.text"></p>
+        <label class="btn file-btn"><span data-i18n="restore.btn">Open backup file</span><input type="file" id="fRestore" accept=".json,application/json"></label>
       </div>
     </div>
     <p class="muted" id="storeDetail" style="font-size:.9rem;margin:0"></p>
-    <p class="muted" style="font-size:.85rem;margin:0">Behavior Observation Log · version <span id="appVer"></span></p>
+    <p class="muted" style="font-size:.85rem;margin:0" id="verLine"></p><span id="appVer" hidden></span>
   </section>
 </main>
 <div class="toast" id="toast" hidden></div>
-<div class="savebar" id="saveBar" hidden><span id="saveBarText"></span><span class="acts" style="display:flex;gap:8px"><button class="btn primary" id="saveBarBtn">Save file</button><button class="btn ghost" id="saveBarX">Cancel</button></span></div>
+<div class="savebar" id="saveBar" hidden><span id="saveBarText"></span><span class="acts" style="display:flex;gap:8px"><button class="btn primary" id="saveBarBtn" data-i18n="file.saveBtn">Save file</button><button class="btn ghost" id="saveBarX" data-i18n="cancel">Cancel</button></span></div>
 
 <script>
 (() => {
 const COLORS = ['#2F7DD1','#D9822B','#8E5BD6','#C2416B','#2E9E6A','#B08D12','#3B9AA8','#7A6A58'];
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const DEFAULTS = {
   student: [
     {id:'b-call', name:'Calling out', type:'freq', color:'#2F7DD1', def:'Speaks or shouts without raising a hand or being called on during instruction.'},
@@ -315,7 +324,7 @@ const DEFAULTS = {
     {id:'t-circ', name:'Circulating', type:'dur', color:'#3B9AA8', def:'Teacher moves around the room checking work or helping individual students.'},
   ],
 };
-const MODES = {
+const MODES_OLD = {
   student: {label:'Student', plural:'students', ph:'Initials or code, e.g. J.L.',
     notes:'e.g. Called out mostly during independent work after the transition from recess.',
     intro:'Use <b>Frequency</b> for brief behaviors you count (calling out, hitting). Use <b>Duration</b> for behaviors that last (out of seat, on-task): tap once when it starts and again when it stops. Write an operational definition so every observer records the same thing.'},
@@ -324,6 +333,8 @@ const MODES = {
     intro:'Use <b>Frequency</b> for teacher actions you count (praise statements, questions asked). Use <b>Duration</b> for activities that last (direct instruction, circulating): tap once when it starts and again when it stops. Write an operational definition so every observer records the same thing.'},
 };
 
+const MODES = { get student(){ return {label:tr('mode.student'), plural:tr('all.student'), ph:tr('ph.student'), notes:tr('notesph.student'), intro:tr('intro.student')}; },
+  get teacher(){ return {label:tr('mode.teacher'), plural:tr('all.teacher'), ph:tr('ph.teacher'), notes:tr('notesph.teacher'), intro:tr('intro.teacher')}; } };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newId = p => p + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
@@ -340,6 +351,263 @@ const lsSet = (k,v) => { try { v == null ? localStorage.removeItem(k) : localSto
 const clone = v => JSON.parse(JSON.stringify(v));
 let toastT;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2600); }
+
+/* ---------- language: English and Traditional Chinese (繁體中文) ---------- */
+const I18N = {
+en: {
+  'app.long':'Behavior Observation Log', 'app.short':'Behavior Log',
+  'hdr.observing':'Observing', 'hdr.who':'Who are you observing?', 'hdr.sections':'Sections',
+  'lang.switch':'中文', 'lang.aria':'Language / 語言',
+  'mode.student':'Student', 'mode.teacher':'Teacher', 'mode.student.lower':'student', 'mode.teacher.lower':'teacher',
+  'all.student':'All students', 'all.teacher':'All teachers', 'all.settings':'All settings',
+  'ph.student':'Initials or code, e.g. J.L.', 'ph.teacher':'Initials or code, e.g. Ms. L.',
+  'notesph.student':'e.g. Called out mostly during independent work after the transition from recess.',
+  'notesph.teacher':'e.g. Most praise went to the front group. Few chances to respond during the transition.',
+  'intro.student':'Use <b>Frequency</b> for brief behaviors you count (calling out, hitting). Use <b>Duration</b> for behaviors that last (out of seat, on-task): tap once when it starts and again when it stops. Write an operational definition so every observer records the same thing.',
+  'intro.teacher':'Use <b>Frequency</b> for teacher actions you count (praise statements, questions asked). Use <b>Duration</b> for activities that last (direct instruction, circulating): tap once when it starts and again when it stops. Write an operational definition so every observer records the same thing.',
+  'tab.record':'Record', 'tab.data':'Data', 'tab.graphs':'Graphs', 'tab.setup':'Setup',
+  'store.loading':'Loading…', 'store.saved':'Saved on this device',
+  'store.savedLong':'Records are saved on this device only, in this browser. Nothing is sent to a server, so other teachers and devices cannot see them. Use Download backup to keep a copy or move to another device.',
+  'store.none':'Not saving · private browsing?',
+  'store.noneLong':'This browser is not letting the app save data, which usually means a private or incognito window. Open the app in a normal window, or download Excel before closing.',
+  'warn.inapp':'<b>You opened this link inside another app.</b> Installing and saving data may not work here. Tap the menu (⋯) and choose <b>Open in Safari</b> or <b>Open in Chrome</b>, then install from there.',
+  'upd.text':'A new version of the app is ready.', 'upd.btn':'Update now', 'bak.btn':'Download backup',
+  'ex.notice':'You\u2019re looking at <b>example sessions</b> so you can see how the tables and graphs work. They disappear when you save your first real session.',
+  'draft.notice':'An unsaved session was restored. It is paused.',
+  'ib.install':'<b>Install this app</b> on your phone so it opens like a normal app and works without internet.',
+  'ib.ios':'<b>Install this app first.</b> Tap the <b>Share</b> button (the square with an arrow, at the bottom of Safari), then <b>Add to Home Screen</b>. Always record in the installed app, because the browser and the installed app keep separate data.',
+  'ib.android':'<b>Install this app first.</b> Tap the browser menu (⋮), then <b>Install app</b> or <b>Add to Home screen</b>.',
+  'ib.btn':'Install app', 'ib.close':'Not now',
+  'f.setting':'Setting / activity', 'f.observer':'Observer', 'ph.observer':'Your name', 'ph.setting':'e.g. Math small group',
+  'status.ready':'Ready', 'status.rec':'Recording', 'status.paused':'Paused',
+  'btn.start':'Start session', 'btn.pause':'Pause', 'btn.resume':'Resume', 'btn.end':'End & save', 'btn.discard':'Discard', 'btn.discard2':'Tap again to discard',
+  'rec.heading':'Tap when the behavior happens',
+  'rec.hint.idle':'Start the session to begin recording.',
+  'rec.hint.run':'Tap a tile each time it happens. Definitions are on the Setup tab.',
+  'rec.hint.paused':'Paused. Resume to keep recording.',
+  'log.title':'Event log', 'btn.undo':'Undo last', 'log.none':'No events yet.', 'log.started':' started', 'log.stopped':' stopped', 'log.removed':'Removed behavior',
+  'notes.title':'Notes', 'notes.hint':'Antecedents, consequences, anything unusual about today.',
+  'tile.freq':'Frequency · tap to count', 'tile.dur':'Duration · tap to start', 'tile.durOn':'Happening now · tap to stop',
+  'toast.needName':'Add the {who}\u2019s initials or code first',
+  'toast.saved':'Saved {len} session for {who}',
+  'toast.discarded':'Session discarded', 'toast.undone':'Removed last event',
+  'toast.switch':'Finish or discard the current session before switching',
+  'toast.finishBeh':'Finish the current session before changing behaviors',
+  'toast.finishRestore':'Finish the current session before restoring',
+  'toast.finishUpdate':'Finish the current session first, then update',
+  'data.title':'Session data', 'n.sessions':'{n} sessions', 'n.sessions.1':'1 session',
+  'btn.excel':'Download Excel (.xlsx)',
+  'data.help':'Click any cell to correct it. Changes save when you leave the cell. Durations are minutes:seconds.',
+  'th.date':'Date', 'th.start':'Start', 'th.setting':'Setting', 'th.observer':'Observer', 'th.length':'Length', 'u.mss':'m:ss',
+  'th.count':'count', 'th.rate':'Rate', 'u.perMin':'per min', 'th.share':'Share', 'u.pctSession':'% of session', 'th.notes':'Notes',
+  'aria.date':'Date', 'aria.start':'Start time', 'aria.setting':'Setting', 'aria.observer':'Observer', 'aria.length':'Session length', 'aria.notes':'Notes',
+  'aria.count':'{name} count', 'aria.dur':'{name} duration',
+  'btn.delete':'Delete', 'btn.confirm':'Confirm', 'del.title':'Delete this session',
+  'tbl.empty':'No sessions yet. Record one on the Record tab.',
+  'toast.dur1':'Use minutes:seconds, e.g. 15:30', 'toast.dur2':'Use minutes:seconds, e.g. 2:45', 'toast.int':'Enter a whole number', 'toast.deleted':'Session deleted',
+  'chart.freq.title':'Frequency behaviors', 'chart.freq.sub':'Rate per minute, each session',
+  'chart.dur.title':'Duration behaviors', 'chart.dur.sub':'Percent of session time, each session',
+  'chart.set.title':'By setting', 'chart.set.sub':'Average rate per minute in each setting or activity',
+  'btn.png':'Save as image',
+  'stat.sessions':'Sessions', 'stat.time':'Time observed', 'stat.dates':'Dates', 'stat.to':' to ', 'stat.rate':'Rate',
+  'stat.trend':'{name}, first → latest', 'stat.perMin':' /min',
+  'chart.y.perMin':'Per minute', 'chart.y.pct':'% of session', 'chart.notRecorded':'Not recorded',
+  'setup.title':'Behaviors to record ({who} observations)',
+  'beh.name':'Name', 'beh.method':'Recording method', 'beh.freq':'Frequency (count)', 'beh.dur':'Duration (time)',
+  'beh.def':'Operational definition', 'beh.defPh':'What exactly counts as this behavior? When does it start and stop?',
+  'btn.remove':'Remove', 'btn.add':'+ Add behavior', 'beh.color':'Color for {name}', 'beh.unnamed':'Unnamed behavior', 'beh.new':'New behavior',
+  'toast.behRemoved':'Behavior removed. Past counts stay in saved sessions.',
+  'app.section':'App & backup',
+  'inst.title':'Install on this device',
+  'inst.default':'Add the app to your home screen or desktop. It then opens in its own window and works without internet.',
+  'inst.standalone':'The app is installed on this device and works without internet.',
+  'inst.prompt':'Add the app to this device. It then opens in its own window and works without internet.',
+  'inst.ios':'On iPhone or iPad: open this page in Safari, tap the Share button, then tap \u201cAdd to Home Screen\u201d.',
+  'inst.other':'In Chrome or Edge: use the install icon at the right of the address bar, or the browser menu \u2192 \u201cInstall app\u201d. On Android: menu \u2192 \u201cAdd to Home screen\u201d.',
+  'inst.toast':'Installed. Open Behavior Log from your home screen or apps.',
+  'backup.title':'Back up your data',
+  'backup.text':'Your records stay on this device only. Download a backup file every week, and keep it somewhere safe like your school drive.',
+  'backup.last':'Last backup: {when} ({n})', 'backup.none':'No backup downloaded on this device yet.',
+  'when.today':'today', 'when.yesterday':'yesterday', 'when.days':'{d} days ago',
+  'backup.pending':'{n} sessions are not backed up yet. Your data lives only on this device.',
+  'backup.pending.1':'1 session is not backed up yet. Your data lives only on this device.',
+  'backup.empty':'There are no sessions to back up yet',
+  'restore.title':'Restore or move to a new device',
+  'restore.text':'Open a backup file to add its sessions to this device. Sessions already here are kept.',
+  'restore.btn':'Open backup file',
+  'toast.notBackup':'That file is not a backup from this app',
+  'toast.restored':'Added {n} sessions from the backup', 'toast.restored.1':'Added 1 session from the backup',
+  'toast.restoredNone':'All sessions in that backup are already here',
+  'ver.line':'Behavior Observation Log · version {v}',
+  'err.quota':'This device is out of storage space. Download a backup, then delete old sessions.',
+  'err.save':'Could not save. Download a backup now to be safe.',
+  'file.ready':'{name} is ready.', 'file.saveBtn':'Save file', 'cancel':'Cancel',
+  'file.shareFail':'Could not open the share sheet', 'file.createFail':'Could not create the file',
+  'file.saved':'Saved {name}', 'file.downloaded':'Downloaded {name}. Look in your Downloads folder.',
+  'file.failed':'Could not save the file on this device',
+  'pick.xlsx':'Excel workbook', 'pick.json':'Behavior Log backup', 'pick.png':'PNG image',
+  'toast.noLib':'The app did not load fully. Reload it while online.',
+  'toast.noSessions':'No sessions to export yet', 'toast.xlsxFail':'Could not build the Excel file',
+  'x.date':'Date', 'x.start':'Start time', 'x.setting':'Setting / activity', 'x.observer':'Observer', 'x.len':'Session length (min)',
+  'x.count':'{name}: count', 'x.rate':'{name}: rate per min',
+  'x.episodes':'{name}: episodes', 'x.minutes':'{name}: minutes', 'x.pct':'{name}: % of session', 'x.notes':'Notes',
+  'x.s.sessions':'Sessions', 'x.s.summary':'Summary', 'x.s.events':'Event log', 'x.s.defs':'Behavior definitions',
+  'x.ev.time':'Time into session', 'x.ev.sec':'Seconds', 'x.ev.behavior':'Behavior', 'x.ev.event':'Event',
+  'x.ev.occurred':'Occurred', 'x.ev.started':'Started', 'x.ev.stopped':'Stopped',
+  'x.d.behavior':'Behavior', 'x.d.method':'Recording method', 'x.d.def':'Operational definition',
+  'x.d.freq':'Frequency (count)', 'x.d.dur':'Duration (time)',
+  'x.total':'Total', 'x.average':'Average',
+  'x.note':'Total row: counts and minutes are added up; rates and % are worked out from the totals. Average row: the mean of the sessions shown. Both update when you filter the table.',
+  'x.sum.sessions':'Sessions', 'x.sum.observed':'Time observed (min)', 'x.sum.all':'All',
+  'x.sum.total':'{name}: total', 'x.sum.avg':'{name}: average per session', 'x.sum.rate':'{name}: rate per min (overall)',
+  'x.sum.totalMin':'{name}: total minutes', 'x.sum.avgMin':'{name}: average minutes per session', 'x.sum.pct':'{name}: % of time observed',
+  'ex.math':'Math small group', 'ex.reading':'Reading block', 'ex.recess':'After recess', 'ex.mathLesson':'Math lesson', 'ex.science':'Science lab',
+  'ex.stu1':'Example J.L.', 'ex.stu2':'Example K.W.', 'ex.tea1':'Example Ms. L.', 'ex.tea2':'Example Mr. C.',
+  'ex.obs1':'Ms. Lin', 'ex.obs2':'Dr. Wu', 'ex.sub':'Substitute teacher today.', 'ex.first':'First observation of the term.'
+},
+zh: {
+  'app.long':'行為觀察紀錄', 'app.short':'行為紀錄',
+  'hdr.observing':'觀察對象', 'hdr.who':'你要觀察誰？', 'hdr.sections':'功能分頁',
+  'lang.switch':'English', 'lang.aria':'Language / 語言',
+  'mode.student':'學生', 'mode.teacher':'教師', 'mode.student.lower':'學生', 'mode.teacher.lower':'教師',
+  'all.student':'全部學生', 'all.teacher':'全部教師', 'all.settings':'全部情境',
+  'ph.student':'姓名縮寫或代號，例如 J.L.', 'ph.teacher':'姓名縮寫或代號，例如 L 老師',
+  'notesph.student':'例如：從下課回到教室後的個別作業時間，大多在這段時間隨意插話。',
+  'notesph.teacher':'例如：大部分讚美都給了前排的小組。轉換活動時學生較少有機會回應。',
+  'intro.student':'<b>次數</b>適用於短暫、可計數的行為（例如隨意插話、打人）。<b>持續時間</b>適用於會持續一段時間的行為（例如離開座位、專注於任務）：開始時點一下，結束時再點一下。請寫下操作型定義，讓每位觀察者記錄的是同一件事。',
+  'intro.teacher':'<b>次數</b>適用於可計數的教師行為（例如讚美、提問）。<b>持續時間</b>適用於會持續一段時間的活動（例如直接教學、巡視）：開始時點一下，結束時再點一下。請寫下操作型定義，讓每位觀察者記錄的是同一件事。',
+  'tab.record':'記錄', 'tab.data':'資料', 'tab.graphs':'圖表', 'tab.setup':'設定',
+  'store.loading':'載入中…', 'store.saved':'已儲存在這個裝置',
+  'store.savedLong':'紀錄只會儲存在這個裝置的這個瀏覽器中，不會傳到任何伺服器，其他老師和裝置都看不到。請使用「下載備份」留存副本，或轉移到其他裝置。',
+  'store.none':'無法儲存 · 是否為無痕模式？',
+  'store.noneLong':'這個瀏覽器不允許 App 儲存資料，通常是因為使用了無痕視窗。請改用一般視窗開啟，或在關閉前先下載 Excel。',
+  'warn.inapp':'<b>你是在其他 App 內開啟這個連結。</b>在這裡可能無法安裝，資料也可能無法儲存。請點選選單（⋯），選擇<b>用 Safari 開啟</b>或<b>用 Chrome 開啟</b>，再從那裡安裝。',
+  'upd.text':'App 有新版本了。', 'upd.btn':'立即更新', 'bak.btn':'下載備份',
+  'ex.notice':'目前顯示的是<b>範例紀錄</b>，讓你了解表格和圖表怎麼運作。儲存第一筆真實紀錄後，範例就會消失。',
+  'draft.notice':'已還原一筆尚未儲存的觀察，目前為暫停狀態。',
+  'ib.install':'<b>請把這個 App 安裝到手機</b>，之後它會像一般 App 一樣開啟，沒有網路也能使用。',
+  'ib.ios':'<b>請先安裝這個 App。</b>點選 Safari 底部的<b>分享</b>按鈕（方框加向上箭頭），再點<b>加入主畫面</b>。之後請一律從主畫面的 App 記錄，因為瀏覽器和已安裝的 App 的資料是分開的。',
+  'ib.android':'<b>請先安裝這個 App。</b>點選瀏覽器選單（⋮），再點<b>安裝應用程式</b>或<b>加到主畫面</b>。',
+  'ib.btn':'安裝 App', 'ib.close':'稍後再說',
+  'f.setting':'情境／活動', 'f.observer':'觀察者', 'ph.observer':'你的姓名', 'ph.setting':'例如：數學小組',
+  'status.ready':'就緒', 'status.rec':'記錄中', 'status.paused':'已暫停',
+  'btn.start':'開始觀察', 'btn.pause':'暫停', 'btn.resume':'繼續', 'btn.end':'結束並儲存', 'btn.discard':'捨棄', 'btn.discard2':'再點一次確認捨棄',
+  'rec.heading':'行為發生時請點一下',
+  'rec.hint.idle':'按「開始觀察」開始記錄。',
+  'rec.hint.run':'每次行為發生就點一下對應的方塊。行為定義請見「設定」分頁。',
+  'rec.hint.paused':'已暫停。按「繼續」可接著記錄。',
+  'log.title':'事件紀錄', 'btn.undo':'復原上一筆', 'log.none':'還沒有事件。', 'log.started':'：開始', 'log.stopped':'：結束', 'log.removed':'已移除的行為',
+  'notes.title':'備註', 'notes.hint':'前因、後果，以及今天任何特別的狀況。',
+  'tile.freq':'次數 · 點一下計一次', 'tile.dur':'持續時間 · 點一下開始計時', 'tile.durOn':'進行中 · 點一下停止',
+  'toast.needName':'請先輸入{who}的姓名縮寫或代號',
+  'toast.saved':'已儲存 {who} 的觀察（{len}）',
+  'toast.discarded':'已捨棄這次觀察', 'toast.undone':'已復原上一筆事件',
+  'toast.switch':'請先結束或捨棄目前的觀察，再切換。',
+  'toast.finishBeh':'請先結束目前的觀察，再修改行為。',
+  'toast.finishRestore':'請先結束目前的觀察，再還原備份。',
+  'toast.finishUpdate':'請先結束目前的觀察，再更新。',
+  'data.title':'觀察資料', 'n.sessions':'{n} 筆觀察',
+  'btn.excel':'下載 Excel (.xlsx)',
+  'data.help':'點選任何儲存格即可修改，離開儲存格時會自動儲存。時間格式為「分:秒」。',
+  'th.date':'日期', 'th.start':'開始時間', 'th.setting':'情境', 'th.observer':'觀察者', 'th.length':'長度', 'u.mss':'分:秒',
+  'th.count':'次數', 'th.rate':'頻率', 'u.perMin':'每分鐘', 'th.share':'占比', 'u.pctSession':'占觀察時間 %', 'th.notes':'備註',
+  'aria.date':'日期', 'aria.start':'開始時間', 'aria.setting':'情境', 'aria.observer':'觀察者', 'aria.length':'觀察長度', 'aria.notes':'備註',
+  'aria.count':'{name} 次數', 'aria.dur':'{name} 持續時間',
+  'btn.delete':'刪除', 'btn.confirm':'確認', 'del.title':'刪除這筆觀察',
+  'tbl.empty':'還沒有觀察紀錄。請到「記錄」分頁新增一筆。',
+  'toast.dur1':'請輸入「分:秒」，例如 15:30', 'toast.dur2':'請輸入「分:秒」，例如 2:45', 'toast.int':'請輸入整數', 'toast.deleted':'已刪除這筆觀察',
+  'chart.freq.title':'次數型行為', 'chart.freq.sub':'每次觀察的每分鐘次數',
+  'chart.dur.title':'持續型行為', 'chart.dur.sub':'每次觀察中占觀察時間的百分比',
+  'chart.set.title':'依情境比較', 'chart.set.sub':'各情境或活動的平均每分鐘次數',
+  'btn.png':'儲存為圖片',
+  'stat.sessions':'觀察次數', 'stat.time':'觀察總時間', 'stat.dates':'日期範圍', 'stat.to':' 至 ', 'stat.rate':'頻率',
+  'stat.trend':'{name}：第一次 → 最近一次', 'stat.perMin':' /分鐘',
+  'chart.y.perMin':'每分鐘次數', 'chart.y.pct':'占觀察時間 %', 'chart.notRecorded':'未填寫',
+  'setup.title':'要記錄的行為（{who}觀察）',
+  'beh.name':'名稱', 'beh.method':'記錄方式', 'beh.freq':'次數（計數）', 'beh.dur':'持續時間（計時）',
+  'beh.def':'操作型定義', 'beh.defPh':'什麼情況算是這個行為？何時開始、何時結束？',
+  'btn.remove':'移除', 'btn.add':'＋ 新增行為', 'beh.color':'{name} 的顏色', 'beh.unnamed':'未命名行為', 'beh.new':'新行為',
+  'toast.behRemoved':'已移除行為。過去已儲存的紀錄不受影響。',
+  'app.section':'App 與備份',
+  'inst.title':'安裝到這個裝置',
+  'inst.default':'把 App 加到主畫面或桌面，之後會在獨立視窗開啟，沒有網路也能使用。',
+  'inst.standalone':'App 已安裝在這個裝置，沒有網路也能使用。',
+  'inst.prompt':'把 App 加到這個裝置，之後會在獨立視窗開啟，沒有網路也能使用。',
+  'inst.ios':'iPhone 或 iPad：用 Safari 開啟這個頁面，點選「分享」按鈕，再點「加入主畫面」。',
+  'inst.other':'Chrome 或 Edge：點網址列右側的安裝圖示，或到瀏覽器選單 \u2192「安裝應用程式」。Android：選單 \u2192「加到主畫面」。',
+  'inst.toast':'安裝完成。請從主畫面或應用程式清單開啟「行為紀錄」。',
+  'backup.title':'備份你的資料',
+  'backup.text':'你的紀錄只保存在這個裝置上。請每週下載一次備份檔，並存放在安全的地方，例如學校的雲端硬碟。',
+  'backup.last':'上次備份：{when}（{n}）', 'backup.none':'這個裝置還沒有下載過備份。',
+  'when.today':'今天', 'when.yesterday':'昨天', 'when.days':'{d} 天前',
+  'backup.pending':'有 {n} 筆觀察尚未備份。你的資料只保存在這個裝置上。',
+  'backup.empty':'還沒有可備份的觀察紀錄',
+  'restore.title':'還原備份或換新裝置',
+  'restore.text':'開啟備份檔，把裡面的觀察紀錄加入這個裝置。這裡已有的紀錄會保留。',
+  'restore.btn':'開啟備份檔',
+  'toast.notBackup':'這不是本 App 的備份檔',
+  'toast.restored':'已從備份加入 {n} 筆觀察',
+  'toast.restoredNone':'備份裡的紀錄都已經在這裡了',
+  'ver.line':'行為觀察紀錄 · 版本 {v}',
+  'err.quota':'這個裝置的儲存空間已滿。請先下載備份，再刪除舊的紀錄。',
+  'err.save':'無法儲存。為了安全起見，請立刻下載備份。',
+  'file.ready':'{name} 已準備好。', 'file.saveBtn':'儲存檔案', 'cancel':'取消',
+  'file.shareFail':'無法開啟分享選單', 'file.createFail':'無法建立檔案',
+  'file.saved':'已儲存 {name}', 'file.downloaded':'已下載 {name}，請到「下載」資料夾查看。',
+  'file.failed':'無法在這個裝置上儲存檔案',
+  'pick.xlsx':'Excel 活頁簿', 'pick.json':'行為紀錄備份檔', 'pick.png':'PNG 圖片',
+  'toast.noLib':'App 沒有完整載入，請連上網路後重新整理。',
+  'toast.noSessions':'還沒有可匯出的觀察紀錄', 'toast.xlsxFail':'無法產生 Excel 檔案',
+  'x.date':'日期', 'x.start':'開始時間', 'x.setting':'情境／活動', 'x.observer':'觀察者', 'x.len':'觀察長度（分鐘）',
+  'x.count':'{name}：次數', 'x.rate':'{name}：每分鐘次數',
+  'x.episodes':'{name}：發生次數', 'x.minutes':'{name}：分鐘數', 'x.pct':'{name}：占觀察時間 %', 'x.notes':'備註',
+  'x.s.sessions':'觀察紀錄', 'x.s.summary':'統計摘要', 'x.s.events':'事件紀錄', 'x.s.defs':'行為定義',
+  'x.ev.time':'觀察進行時間', 'x.ev.sec':'秒數', 'x.ev.behavior':'行為', 'x.ev.event':'事件',
+  'x.ev.occurred':'發生', 'x.ev.started':'開始', 'x.ev.stopped':'結束',
+  'x.d.behavior':'行為', 'x.d.method':'記錄方式', 'x.d.def':'操作型定義',
+  'x.d.freq':'次數（計數）', 'x.d.dur':'持續時間（計時）',
+  'x.total':'總計', 'x.average':'平均',
+  'x.note':'總計列：次數與分鐘數為加總；頻率與百分比由總計換算。平均列：目前顯示的各次觀察的平均值。篩選表格時，兩列都會自動更新。',
+  'x.sum.sessions':'觀察次數', 'x.sum.observed':'觀察總時間（分鐘）', 'x.sum.all':'全部',
+  'x.sum.total':'{name}：總次數', 'x.sum.avg':'{name}：平均每次', 'x.sum.rate':'{name}：每分鐘次數（整體）',
+  'x.sum.totalMin':'{name}：總分鐘數', 'x.sum.avgMin':'{name}：平均每次分鐘數', 'x.sum.pct':'{name}：占觀察時間 %',
+  'ex.math':'數學小組', 'ex.reading':'閱讀課', 'ex.recess':'下課後', 'ex.mathLesson':'數學課', 'ex.science':'自然實驗課',
+  'ex.stu1':'範例 J.L.', 'ex.stu2':'範例 K.W.', 'ex.tea1':'範例 L 老師', 'ex.tea2':'範例 C 老師',
+  'ex.obs1':'林老師', 'ex.obs2':'王老師', 'ex.sub':'今天是代課老師。', 'ex.first':'本學期第一次觀察。'
+}
+};
+/* The built-in behaviors are shown in Chinese until the teacher renames them. */
+const DEFAULT_ZH = {
+  'b-call':{name:'隨意插話', def:'上課時未舉手或未經點名就說話或大喊。'},
+  'b-seat':{name:'離開座位', def:'未經允許離開座位超過 3 秒，直到回到座位為止。'},
+  'b-hit':{name:'打人／推人', def:'用手、手臂、腳或物品對他人施力碰撞。'},
+  'b-task':{name:'專注於學習任務', def:'眼睛看著教材或老師，並進行指定的學習活動。'},
+  't-praise':{name:'具體行為讚美', def:'教師明確說出學生哪裡做得好，例如：「你舉手發言很棒。」'},
+  't-otr':{name:'提供回應機會', def:'教師提出問題或指令，讓學生以口說、書寫或肢體動作回應。'},
+  't-corr':{name:'糾正性回饋', def:'學生出錯或違反規則後，教師告訴學生需要修正或改做的地方。'},
+  't-inst':{name:'直接教學', def:'教師向全班講解、示範或說明。學生開始獨立作業時結束。'},
+  't-circ':{name:'巡視', def:'教師在教室走動，檢查作業或協助個別學生。'}
+};
+let lang = (() => { const s = lsGet('bol-lang'); if(s === 'zh' || s === 'en') return s; return /^zh/i.test(navigator.language || '') ? 'zh' : 'en'; })();
+const tr = (k, p) => { let s = I18N[lang][k]; if(s == null) s = I18N.en[k]; if(s == null) s = k;
+  return p ? s.replace(/\{(\w+)\}/g, (m, n) => p[n] != null ? p[n] : m) : s; };
+/* Picks the singular key (name.1) for 1 in English, otherwise the plain key. */
+const trn = (k, n, p) => tr((n === 1 && I18N[lang][k + '.1'] != null) ? k + '.1' : k, {n, ...(p || {})});
+const DEFAULT_EN = {};
+['student','teacher'].forEach(m => DEFAULTS[m].forEach(b => { DEFAULT_EN[b.id] = {name:b.name, def:b.def}; }));
+const bn = b => (lang === 'zh' && DEFAULT_ZH[b.id] && DEFAULT_EN[b.id] && b.name === DEFAULT_EN[b.id].name) ? DEFAULT_ZH[b.id].name : b.name;
+const bd = b => (lang === 'zh' && DEFAULT_ZH[b.id] && DEFAULT_EN[b.id] && (b.def || '') === DEFAULT_EN[b.id].def) ? DEFAULT_ZH[b.id].def : (b.def || '');
+function applyStatic(){
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = tr('app.long');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = tr(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
+  $('#appVer').textContent = APP_VERSION;
+  $('#verLine').textContent = tr('ver.line', {v: APP_VERSION});
+}
+
 
 /* ---------- state ---------- */
 /* mode = who is being observed ('student' or 'teacher'). Each mode has its own behaviors and sessions.
@@ -362,35 +630,35 @@ function loadCfg(c){
 function exampleSessions(mode){
   if(mode === 'teacher') return exampleTeacherSessions();
   const out = []; let seed = 7; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
-  const settings = ['Math small group','Reading block','After recess'];
+  const settings = [tr('ex.math'), tr('ex.reading'), tr('ex.recess')];
   const days = ['2026-10-06','2026-10-08','2026-10-10','2026-10-14','2026-10-16','2026-10-20','2026-10-22','2026-10-24','2026-10-28','2026-10-29'];
   days.forEach((d,i) => {
-    const len = 900 + Math.round(rnd()*6)*60, setting = settings[i%3], hard = setting==='After recess' ? 1.5 : 1;
+    const len = 900 + Math.round(rnd()*6)*60, setting = settings[i%3], hard = i%3===2 ? 1.5 : 1;
     const calls = Math.max(1, Math.round((15 - i*1.1)*hard*(len/1200) + rnd()*3));
     const seat = Math.round(len*(0.26 - i*0.018)*hard + rnd()*30);
     const task = Math.round(len*(0.48 + i*0.035) - rnd()*40);
-    out.push({ id:'ex-'+i, example:true, kind:'session', date:d, time: setting==='After recess'?'13:10':(i%3?'10:20':'09:05'),
-      student:'Example J.L.', setting, observer:'Ms. Lin', durationSec: len, notes: i===4?'Substitute teacher today.':'',
+    out.push({ id:'ex-'+i, example:true, kind:'session', date:d, time: i%3===2?'13:10':(i%3?'10:20':'09:05'),
+      student:tr('ex.stu1'), setting, observer:tr('ex.obs1'), durationSec: len, notes: i===4?tr('ex.sub'):'',
       results:{'b-call':{count:calls,seconds:0},'b-seat':{count:Math.max(1,Math.round(seat/60)),seconds:seat},'b-hit':{count:i<5?Math.round(rnd()*2):0,seconds:0},'b-task':{count:3,seconds:Math.min(task,len)}},
       events:[] });
   });
-  out.push({ id:'ex-k', example:true, kind:'session', date:'2026-10-29', time:'11:00', student:'Example K.W.', setting:'Reading block', observer:'Ms. Lin',
+  out.push({ id:'ex-k', example:true, kind:'session', date:'2026-10-29', time:'11:00', student:tr('ex.stu2'), setting:tr('ex.reading'), observer:tr('ex.obs1'),
     durationSec:1200, notes:'', results:{'b-call':{count:6,seconds:0},'b-seat':{count:2,seconds:140},'b-hit':{count:0,seconds:0},'b-task':{count:2,seconds:780}}, events:[] });
   return out;
 }
 function exampleTeacherSessions(){
   const out = []; let seed = 11; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
-  const settings = ['Math lesson','Reading block','Science lab'];
+  const settings = [tr('ex.mathLesson'), tr('ex.reading'), tr('ex.science')];
   const days = ['2026-10-05','2026-10-08','2026-10-12','2026-10-15','2026-10-19','2026-10-22','2026-10-26','2026-10-29'];
   days.forEach((d,i) => {
     const len = 1200 + Math.round(rnd()*4)*60, setting = settings[i%3], mins = len/60;
     const praise = Math.round(mins*(0.25 + i*0.07) + rnd()*2), otr = Math.round(mins*(0.8 + i*0.08) + rnd()*4), corr = Math.round(mins*(0.5 - i*0.03) + rnd()*2);
     const inst = Math.round(len*(0.55 - i*0.02) + rnd()*60), circ = Math.round(len*(0.12 + i*0.03) + rnd()*40);
-    out.push({ id:'ext-'+i, example:true, subject:'teacher', kind:'session', date:d, time: i%2 ? '10:15' : '09:00', student:'Example Ms. L.', setting, observer:'Dr. Wu',
-      durationSec: len, notes: i===0 ? 'First observation of the term.' : '',
+    out.push({ id:'ext-'+i, example:true, subject:'teacher', kind:'session', date:d, time: i%2 ? '10:15' : '09:00', student:tr('ex.tea1'), setting, observer:tr('ex.obs2'),
+      durationSec: len, notes: i===0 ? tr('ex.first') : '',
       results:{'t-praise':{count:praise,seconds:0},'t-otr':{count:otr,seconds:0},'t-corr':{count:Math.max(1,corr),seconds:0},'t-inst':{count:3,seconds:Math.min(inst,len)},'t-circ':{count:4,seconds:Math.min(circ,len)}}, events:[] });
   });
-  out.push({ id:'ext-k', example:true, subject:'teacher', kind:'session', date:'2026-10-29', time:'13:00', student:'Example Mr. C.', setting:'Math lesson', observer:'Dr. Wu',
+  out.push({ id:'ext-k', example:true, subject:'teacher', kind:'session', date:'2026-10-29', time:'13:00', student:tr('ex.tea2'), setting:tr('ex.mathLesson'), observer:tr('ex.obs2'),
     durationSec:1500, notes:'', results:{'t-praise':{count:9,seconds:0},'t-otr':{count:22,seconds:0},'t-corr':{count:11,seconds:0},'t-inst':{count:2,seconds:900},'t-circ':{count:3,seconds:240}}, events:[] });
   return out;
 }
@@ -422,10 +690,10 @@ const idb = (() => {
 const store = { mode:'loading', chain: Promise.resolve() };
 function queue(fn){
   store.chain = store.chain.then(fn).catch(e => { console.warn(e);
-    toast(e && e.name === 'QuotaExceededError' ? 'This device is out of storage space. Download a backup, then delete old sessions.' : 'Could not save. Download a backup now to be safe.'); });
+    toast(e && e.name === 'QuotaExceededError' ? tr('err.quota') : tr('err.save')); });
   return store.chain;
 }
-function saveLocalAll(){ if(!lsSet(LS_KEY, { ...cfgBody(), sessions: state.sessions.filter(s => !s.example) })) toast('Could not save. Download a backup now to be safe.'); }
+function saveLocalAll(){ if(!lsSet(LS_KEY, { ...cfgBody(), sessions: state.sessions.filter(s => !s.example) })) toast(tr('err.save')); }
 const sessionBody = s => { const {example, ...rest} = s; return clone({...rest, kind:'session'}); };
 let cfgTimer;
 function saveConfig(){ clearTimeout(cfgTimer); cfgTimer = setTimeout(() => {
@@ -462,12 +730,12 @@ async function initStore(){
     store.mode = lsSet('bol-probe', 1) ? 'local' : 'none';
     if(saved){ loadCfg(saved); state.sessions = saved.sessions || []; }
   }
-  if(store.mode === 'none') setStoreLine('Not saving · private browsing?', 'This browser is not letting the app save data, which usually means a private or incognito window. Open the app in a normal window, or download Excel before closing.');
-  else setStoreLine('Saved on this device', 'Records are saved on this device only, in this browser. Nothing is sent to a server, so other teachers and devices cannot see them. Use Download backup to keep a copy or move to another device.');
+  applyStore();
   try { if(navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {}
   applyExamples(); renderEverything(); updateBackupInfo();
 }
-function setStoreLine(short, long){ $('#storeLine').textContent = short; $('#storeDetail').textContent = long; }
+function applyStore(){ if(store.mode === 'loading'){ $('#storeLine').textContent = tr('store.loading'); return; }
+  const none = store.mode === 'none'; $('#storeLine').textContent = tr(none ? 'store.none' : 'store.saved'); $('#storeDetail').textContent = tr(none ? 'store.noneLong' : 'store.savedLong'); }
 
 /* ---------- backup / restore ---------- */
 function updateBackupInfo(){
@@ -475,14 +743,14 @@ function updateBackupInfo(){
   const last = lsGet(LS_BAK);
   const days = last ? Math.floor((Date.now() - last.at) / 86400000) : null;
   const newer = last ? real.length - (last.count || 0) : real.length;
-  $('#lastBak').textContent = last ? `Last backup: ${days === 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'} (${last.count} session${last.count===1?'':'s'})` : 'No backup downloaded on this device yet.';
+  $('#lastBak').textContent = last ? tr('backup.last', {when: days === 0 ? tr('when.today') : days === 1 ? tr('when.yesterday') : tr('when.days', {d: days}), n: trn('n.sessions', last.count)}) : tr('backup.none');
   const show = real.length >= 3 && newer > 0 && (days == null || days >= 7);
   $('#bakNotice').hidden = !show;
-  if(show) $('#bakText').textContent = `${newer} session${newer===1?' is':'s are'} not backed up yet. Your data lives only on this device.`;
+  if(show) $('#bakText').textContent = trn('backup.pending', newer);
 }
 async function downloadBackup(){
   const real = state.sessions.filter(s => !s.example).map(sessionBody);
-  if(!real.length){ toast('There are no sessions to back up yet'); return; }
+  if(!real.length){ toast(tr('backup.empty')); return; }
   const body = JSON.stringify({app:'behavior-observation-log', format:2, exportedAt:new Date().toISOString(), sets: state.sets, recorded: state.recorded, behaviors: state.sets.student, sessions: real}, null, 1);
   const ok = await offerFile(`behavior-log-backup-${today()}.json`, new Blob([body], {type:'application/json'}));
   if(ok){ lsSet(LS_BAK, {at: Date.now(), count: real.length}); updateBackupInfo(); }
@@ -491,9 +759,9 @@ $('#bBackup').addEventListener('click', downloadBackup);
 $('#bBackup2').addEventListener('click', downloadBackup);
 $('#fRestore').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = ''; if(!file) return;
-  if(rec){ toast('Finish the current session before restoring'); return; }
-  let data; try { data = JSON.parse(await file.text()); } catch { toast('That file is not a backup from this app'); return; }
-  if(data?.app !== 'behavior-observation-log' || !Array.isArray(data.sessions)){ toast('That file is not a backup from this app'); return; }
+  if(rec){ toast(tr('toast.finishRestore')); return; }
+  let data; try { data = JSON.parse(await file.text()); } catch { toast(tr('toast.notBackup')); return; }
+  if(data?.app !== 'behavior-observation-log' || !Array.isArray(data.sessions)){ toast(tr('toast.notBackup')); return; }
   const incoming = data.sessions.filter(s => s && s.id && s.date);
   const have = new Set(state.sessions.filter(s => !s.example).map(s => s.id));
   const added = incoming.filter(s => !have.has(s.id));
@@ -505,7 +773,7 @@ $('#fRestore').addEventListener('change', async e => {
   if(store.mode === 'idb'){ await queue(() => idb.putSessions(added.map(x => sessionBody({...x, subject: subj(x)})))); await queue(() => idb.put('config', cfgBody())); }
   else if(store.mode === 'local') saveLocalAll();
   renderEverything(); updateBackupInfo();
-  toast(added.length ? `Added ${added.length} session${added.length===1?'':'s'} from the backup` : 'All sessions in that backup are already here');
+  toast(added.length ? trn('toast.restored', added.length) : tr('toast.restoredNone'));
 });
 
 /* ---------- tabs ---------- */
@@ -542,13 +810,13 @@ $('#bPause').addEventListener('click', () => {
 });
 let discardArm = 0;
 $('#bDiscard').addEventListener('click', e => {
-  if(Date.now() - discardArm > 3000){ discardArm = Date.now(); e.target.textContent = 'Tap again to discard'; e.target.classList.add('confirm'); setTimeout(() => { e.target.textContent='Discard'; e.target.classList.remove('confirm'); }, 3000); return; }
-  rec = null; stopTicker(); releaseLock(); lsSet(LS_DRAFT, null); $('#mNotes').value=''; renderRecord(); toast('Session discarded');
+  if(Date.now() - discardArm > 3000){ discardArm = Date.now(); e.target.textContent = tr('btn.discard2'); e.target.classList.add('confirm'); setTimeout(() => { e.target.textContent=tr('btn.discard'); e.target.classList.remove('confirm'); }, 3000); return; }
+  rec = null; stopTicker(); releaseLock(); lsSet(LS_DRAFT, null); $('#mNotes').value=''; renderRecord(); toast(tr('toast.discarded'));
 });
 $('#bEnd').addEventListener('click', () => {
   if(!rec) return;
   const meta = readMeta();
-  if(!meta.student){ toast(`Add the ${MODES[state.mode].label.toLowerCase()}’s initials or code first`); $('#mStudent').focus(); return; }
+  if(!meta.student){ toast(tr('toast.needName', {who: tr('mode.' + state.mode + '.lower')})); $('#mStudent').focus(); return; }
   const end = elapsed();
   Object.entries(rec.active).forEach(([bid, st]) => { rec.results[bid].seconds += end - st; rec.events.push({t:end, b:bid, k:'stop'}); });
   Object.values(rec.results).forEach(r => r.seconds = Math.round(r.seconds));
@@ -558,7 +826,7 @@ $('#bEnd').addEventListener('click', () => {
   if(!state.recorded[state.mode]){ state.recorded[state.mode] = true; saveConfig(); }
   state.sessions.push(s); saveSession(s);
   rec = null; stopTicker(); releaseLock(); lsSet(LS_DRAFT, null); $('#mNotes').value = '';
-  renderRecord(); refreshLists(); renderData(); toast(`Saved ${fmt(s.durationSec)} session for ${s.student}`);
+  renderRecord(); refreshLists(); renderData(); toast(tr('toast.saved', {len: fmt(s.durationSec), who: s.student}));
 });
 
 function tap(bid){
@@ -577,16 +845,16 @@ $('#bUndo').addEventListener('click', () => {
   if(e.k === 'tap') r.count--;
   else if(e.k === 'start'){ delete rec.active[e.b]; r.count--; }
   else { const st = [...rec.events].reverse().find(x => x.b === e.b && x.k === 'start'); const s0 = st ? st.t : e.t; r.seconds -= e.t - s0; rec.active[e.b] = s0; }
-  renderRecordLive(); renderLog(); saveDraft(); toast('Removed last event');
+  renderRecordLive(); renderLog(); saveDraft(); toast(tr('toast.undone'));
 });
 function startTicker(){ stopTicker(); ticker = setInterval(renderRecordLive, 250); }
 function stopTicker(){ clearInterval(ticker); ticker = null; }
 
 function renderTiles(){
   $('#tiles').innerHTML = state.behaviors.map(b => `
-    <button class="tile" data-b="${esc(b.id)}" style="--c:${esc(b.color)}" title="${esc(b.def||'')}">
-      <span class="n">${esc(b.name)}</span>
-      <span class="k" data-k>${b.type==='freq' ? 'Frequency · tap to count' : 'Duration · tap to start'}</span>
+    <button class="tile" data-b="${esc(b.id)}" style="--c:${esc(b.color)}" title="${esc(bd(b))}">
+      <span class="n">${esc(bn(b))}</span>
+      <span class="k" data-k>${b.type==='freq' ? tr('tile.freq') : tr('tile.dur')}</span>
       <span class="v" data-v>0</span>
     </button>`).join('');
   document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => tap(t.dataset.b)));
@@ -600,24 +868,24 @@ function renderRecordLive(){
     el.disabled = !(rec && rec.running);
     el.classList.toggle('on', !!on);
     el.querySelector('[data-v]').textContent = b.type === 'freq' ? r.count : fmt(r.seconds + (on ? t - rec.active[b.id] : 0));
-    el.querySelector('[data-k]').textContent = b.type === 'freq' ? 'Frequency · tap to count' : (on ? 'Happening now · tap to stop' : 'Duration · tap to start');
+    el.querySelector('[data-k]').textContent = b.type === 'freq' ? tr('tile.freq') : (on ? tr('tile.durOn') : tr('tile.dur'));
   });
   $('#bUndo').disabled = !(rec && rec.events.length);
 }
 function renderLog(){
   const ev = rec ? [...rec.events].reverse() : [];
   $('#log').innerHTML = ev.length ? ev.map(e => { const b = behById(e.b);
-    return `<li><time>${fmt(e.t)}</time><span class="sw" style="background:${esc(b?.color||'#888')}"></span><span>${esc(b?.name||'Removed behavior')}${e.k==='start'?' started':e.k==='stop'?' stopped':''}</span></li>`; }).join('')
-    : '<li class="muted">No events yet.</li>';
+    return `<li><time>${fmt(e.t)}</time><span class="sw" style="background:${esc(b?.color||'#888')}"></span><span>${esc(b ? bn(b) : tr('log.removed'))}${e.k==='start'?tr('log.started'):e.k==='stop'?tr('log.stopped'):''}</span></li>`; }).join('')
+    : `<li class="muted">${tr('log.none')}</li>`;
 }
 function renderRecord(){
   const running = rec && rec.running, active = !!rec;
   $('#bStart').hidden = active; $('#bPause').hidden = !active; $('#bEnd').hidden = !active; $('#bDiscard').hidden = !active;
-  $('#bPause').textContent = running ? 'Pause' : 'Resume';
+  $('#bPause').textContent = tr(running ? 'btn.pause' : 'btn.resume');
   const st = $('#status'); st.className = 'status' + (running ? ' rec' : '');
-  st.textContent = running ? 'Recording' : active ? 'Paused' : 'Ready';
+  st.textContent = tr(running ? 'status.rec' : active ? 'status.paused' : 'status.ready');
   $('#recDot').hidden = !running;
-  $('#tileHint').textContent = running ? 'Tap a tile each time it happens. Definitions are on the Setup tab.' : active ? 'Paused. Resume to keep recording.' : 'Start the session to begin recording.';
+  $('#tileHint').textContent = tr(running ? 'rec.hint.run' : active ? 'rec.hint.paused' : 'rec.hint.idle');
   renderRecordLive(); renderLog();
 }
 window.addEventListener('pagehide', saveDraft);
@@ -630,12 +898,12 @@ function refreshLists(){
   $('#settingList').innerHTML = uniq('setting').map(v => `<option value="${esc(v)}">`).join('');
   const students = uniq('student');
   const fill = (sel, opts, all) => { const cur = sel.value; sel.innerHTML = (all ? `<option value="">${all}</option>` : '') + opts.map(v => `<option>${esc(v)}</option>`).join(''); if([...sel.options].some(o => o.value === cur)) sel.value = cur; };
-  fill($('#dStudent'), students, 'All ' + MODES[state.mode].plural);
+  fill($('#dStudent'), students, MODES[state.mode].plural);
   const gCur = $('#gStudent').value;
   fill($('#gStudent'), students, null);
   if(!gCur && students.length){ const counts = {}; cur().forEach(s => counts[s.student] = (counts[s.student]||0)+1); $('#gStudent').value = students.sort((a,b) => counts[b]-counts[a])[0]; }
   const settings = [...new Set(cur().filter(s => s.student === $('#gStudent').value).map(s => s.setting).filter(Boolean))].sort();
-  fill($('#gSetting'), settings, 'All settings');
+  fill($('#gSetting'), settings, tr('all.settings'));
 }
 
 /* ---------- data table ---------- */
@@ -646,48 +914,48 @@ function renderData(){
   tableDirty = false;
   const f = $('#dStudent').value;
   const list = sorted(cur().filter(s => !f || s.student === f), -1);
-  $('#dataCount').textContent = `${list.length} session${list.length===1?'':'s'}`;
+  $('#dataCount').textContent = trn('n.sessions', list.length);
   const B = state.behaviors;
-  const head = `<tr><th>Date</th><th>Start</th><th>${MODES[state.mode].label}</th><th>Setting</th><th>Observer</th><th>Length<span class="u">m:ss</span></th>
-    ${B.map(b => b.type==='freq' ? `<th><span class="sw" style="background:${esc(b.color)};display:inline-block"></span> ${esc(b.name)}<span class="u">count</span></th><th>Rate<span class="u">per min</span></th>`
-      : `<th><span class="sw" style="background:${esc(b.color)};display:inline-block"></span> ${esc(b.name)}<span class="u">m:ss</span></th><th>Share<span class="u">% of session</span></th>`).join('')}
-    <th>Notes</th><th></th></tr>`;
+  const head = `<tr><th>${tr('th.date')}</th><th>${tr('th.start')}</th><th>${MODES[state.mode].label}</th><th>${tr('th.setting')}</th><th>${tr('th.observer')}</th><th>${tr('th.length')}<span class="u">${tr('u.mss')}</span></th>
+    ${B.map(b => b.type==='freq' ? `<th><span class="sw" style="background:${esc(b.color)};display:inline-block"></span> ${esc(bn(b))}<span class="u">${tr('th.count')}</span></th><th>${tr('th.rate')}<span class="u">${tr('u.perMin')}</span></th>`
+      : `<th><span class="sw" style="background:${esc(b.color)};display:inline-block"></span> ${esc(bn(b))}<span class="u">${tr('u.mss')}</span></th><th>${tr('th.share')}<span class="u">${tr('u.pctSession')}</span></th>`).join('')}
+    <th>${tr('th.notes')}</th><th></th></tr>`;
   const rows = list.map(s => {
     const len = s.durationSec || 0;
     const cells = B.map(b => { const r = s.results?.[b.id] || {count:0, seconds:0};
       return b.type==='freq'
-        ? `<td><input class="num" data-f="c:${esc(b.id)}" value="${r.count}" inputmode="numeric" aria-label="${esc(b.name)} count"></td><td class="calc">${len ? r2(r.count/(len/60)).toFixed(2) : '—'}</td>`
-        : `<td><input class="num" data-f="d:${esc(b.id)}" value="${fmt(r.seconds)}" aria-label="${esc(b.name)} duration"></td><td class="calc">${len ? (r.seconds/len*100).toFixed(1)+'%' : '—'}</td>`; }).join('');
+        ? `<td><input class="num" data-f="c:${esc(b.id)}" value="${r.count}" inputmode="numeric" aria-label="${esc(tr('aria.count', {name: bn(b)}))}"></td><td class="calc">${len ? r2(r.count/(len/60)).toFixed(2) : '—'}</td>`
+        : `<td><input class="num" data-f="d:${esc(b.id)}" value="${fmt(r.seconds)}" aria-label="${esc(tr('aria.dur', {name: bn(b)}))}"></td><td class="calc">${len ? (r.seconds/len*100).toFixed(1)+'%' : '—'}</td>`; }).join('');
     return `<tr data-id="${esc(s.id)}" class="${s.example?'ex':''}">
-      <td><input type="date" data-f="date" value="${esc(s.date)}" aria-label="Date"></td>
-      <td><input type="time" data-f="time" value="${esc(s.time)}" aria-label="Start time"></td>
+      <td><input type="date" data-f="date" value="${esc(s.date)}" aria-label="${tr('aria.date')}"></td>
+      <td><input type="time" data-f="time" value="${esc(s.time)}" aria-label="${tr('aria.start')}"></td>
       <td><input class="wide" data-f="student" value="${esc(s.student)}" aria-label="${MODES[state.mode].label}"></td>
-      <td><input class="wide" data-f="setting" value="${esc(s.setting)}" aria-label="Setting"></td>
-      <td><input data-f="observer" value="${esc(s.observer)}" aria-label="Observer"></td>
-      <td><input class="num" data-f="len" value="${fmt(len)}" aria-label="Session length"></td>
+      <td><input class="wide" data-f="setting" value="${esc(s.setting)}" aria-label="${tr('aria.setting')}"></td>
+      <td><input data-f="observer" value="${esc(s.observer)}" aria-label="${tr('aria.observer')}"></td>
+      <td><input class="num" data-f="len" value="${fmt(len)}" aria-label="${tr('aria.length')}"></td>
       ${cells}
-      <td><input class="notes" data-f="notes" value="${esc(s.notes)}" aria-label="Notes"></td>
-      <td class="act"><button class="btn ghost danger" data-del title="Delete this session">Delete</button></td></tr>`;
+      <td><input class="notes" data-f="notes" value="${esc(s.notes)}" aria-label="${tr('aria.notes')}"></td>
+      <td class="act"><button class="btn ghost danger" data-del title="${tr('del.title')}">${tr('btn.delete')}</button></td></tr>`;
   }).join('');
-  box.innerHTML = `<thead>${head}</thead><tbody>${rows || `<tr><td colspan="99" style="padding:24px" class="muted">No sessions yet. Record one on the Record tab.</td></tr>`}</tbody>`;
+  box.innerHTML = `<thead>${head}</thead><tbody>${rows || `<tr><td colspan="99" style="padding:24px" class="muted">${tr('tbl.empty')}</td></tr>`}</tbody>`;
 }
 $('#table').addEventListener('change', e => {
   const inp = e.target.closest('input'); if(!inp) return;
   const s = state.sessions.find(x => x.id === inp.closest('tr').dataset.id); if(!s) return;
   const f = inp.dataset.f, v = inp.value;
   if(['date','time','student','setting','observer','notes'].includes(f)) s[f] = v.trim();
-  else if(f === 'len'){ const n = parseDur(v); if(n == null){ toast('Use minutes:seconds, e.g. 15:30'); inp.value = fmt(s.durationSec); return; } s.durationSec = n; }
+  else if(f === 'len'){ const n = parseDur(v); if(n == null){ toast(tr('toast.dur1')); inp.value = fmt(s.durationSec); return; } s.durationSec = n; }
   else { const [k, bid] = f.split(':'); s.results = s.results || {}; const r = s.results[bid] = s.results[bid] || {count:0, seconds:0};
-    if(k === 'c'){ const n = parseInt(v,10); if(isNaN(n) || n < 0){ toast('Enter a whole number'); inp.value = r.count; return; } r.count = n; }
-    else { const n = parseDur(v); if(n == null){ toast('Use minutes:seconds, e.g. 2:45'); inp.value = fmt(r.seconds); return; } r.seconds = n; } }
+    if(k === 'c'){ const n = parseInt(v,10); if(isNaN(n) || n < 0){ toast(tr('toast.int')); inp.value = r.count; return; } r.count = n; }
+    else { const n = parseDur(v); if(n == null){ toast(tr('toast.dur2')); inp.value = fmt(r.seconds); return; } r.seconds = n; } }
   saveSession(s); tableDirty = true; refreshLists(); if(view==='graphs') renderGraphs();
 });
 $('#table').addEventListener('focusout', () => setTimeout(() => { if(tableDirty && !$('#table').contains(document.activeElement)) renderData(); }, 0));
 $('#table').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
 $('#table').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if(!b) return;
-  if(!b.classList.contains('confirm')){ b.classList.add('confirm'); b.textContent = 'Confirm'; setTimeout(() => { b.classList.remove('confirm'); b.textContent = 'Delete'; }, 3000); return; }
-  const s = state.sessions.find(x => x.id === b.closest('tr').dataset.id); if(s){ deleteSession(s); toast('Session deleted'); }
+  if(!b.classList.contains('confirm')){ b.classList.add('confirm'); b.textContent = tr('btn.confirm'); setTimeout(() => { b.classList.remove('confirm'); b.textContent = tr('btn.delete'); }, 3000); return; }
+  const s = state.sessions.find(x => x.id === b.closest('tr').dataset.id); if(s){ deleteSession(s); toast(tr('toast.deleted')); }
 });
 $('#dStudent').addEventListener('change', renderData);
 
@@ -696,17 +964,17 @@ const MIME = {xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.
 const isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches; // phones and tablets, not touch laptops
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PICK_TYPES = {
-  xlsx: {description:'Excel workbook', accept:{[MIME.xlsx]:['.xlsx']}},
-  json: {description:'Behavior Log backup', accept:{'application/json':['.json']}},
-  png:  {description:'PNG image', accept:{'image/png':['.png']}},
+  xlsx: {get description(){ return tr('pick.xlsx'); }, accept:{[MIME.xlsx]:['.xlsx']}},
+  json: {get description(){ return tr('pick.json'); }, accept:{'application/json':['.json']}},
+  png:  {get description(){ return tr('pick.png'); }, accept:{'image/png':['.png']}},
 };
 function shareWithTap(file){ return new Promise(res => {
-  const bar = $('#saveBar'); $('#saveBarText').textContent = file.name + ' is ready.'; bar.hidden = false;
+  const bar = $('#saveBar'); $('#saveBarText').textContent = tr('file.ready', {name: file.name}); bar.hidden = false;
   const done = v => { bar.hidden = true; res(v); };
   $('#saveBarX').onclick = () => done(false);
   $('#saveBarBtn').onclick = async () => {
     try { await navigator.share({files:[file], title: file.name}); done(true); }
-    catch(e){ done(false); if(!e || e.name !== 'AbortError') toast('Could not open the share sheet'); } };
+    catch(e){ done(false); if(!e || e.name !== 'AbortError') toast(tr('file.shareFail')); } };
 }); }
 /* Saves a file. `source` is a Blob or a promise of one. Returns true when the file was saved or handed to the device.
    Laptops (Edge, Chrome): a "Save as" window lets you choose the folder and name.
@@ -714,13 +982,13 @@ function shareWithTap(file){ return new Promise(res => {
 async function offerFile(filename, source){
   const ext = filename.split('.').pop(), type = MIME[ext] || 'application/octet-stream';
   let blob;
-  try { blob = new Blob([await source], {type}); } catch(e){ console.warn(e); toast('Could not create the file'); return false; }
+  try { blob = new Blob([await source], {type}); } catch(e){ console.warn(e); toast(tr('file.createFail')); return false; }
 
   if(!isTouch && typeof window.showSaveFilePicker === 'function'){
     try {
       const handle = await window.showSaveFilePicker({suggestedName: filename, types: PICK_TYPES[ext] ? [PICK_TYPES[ext]] : undefined});
       const w = await handle.createWritable(); await w.write(blob); await w.close();
-      toast('Saved ' + handle.name); return true;
+      toast(tr('file.saved', {name: handle.name})); return true;
     } catch(e){
       if(e && e.name === 'AbortError') return false;   // you closed the Save window
       console.warn('Save window unavailable, downloading instead', e);
@@ -738,8 +1006,8 @@ async function offerFile(filename, source){
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = filename; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    toast('Downloaded ' + filename + '. Look in your Downloads folder.'); return true;
-  } catch(e){ console.warn(e); toast('Could not save the file on this device'); return false; }
+    toast(tr('file.downloaded', {name: filename})); return true;
+  } catch(e){ console.warn(e); toast(tr('file.failed')); return false; }
 }
 
 /* Minimal .xlsx writer (Office Open XML) on top of JSZip. Cells: string, number, null, or {f: formula, v: cached number}. */
@@ -753,55 +1021,102 @@ function buildXlsx(sheets){
   zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
   zip.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Behavior observation data</dc:title><dc:creator>Behavior Observation Log</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`);
   const names = sheets.map(s => sheetName(s.name));
-  zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${sheets.map((s, i) => s.autofilter && s.rows.length > 1 ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xml(names[i]).replace(/'/g, "''")}'!$A$1:$${col(s.rows[0].length-1)}$${s.rows.length}</definedName>` : '').join('')}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`.replace('<definedNames></definedNames>', ''));
+  zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${sheets.map((s, i) => s.autofilter && s.rows.length > 1 ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xml(names[i]).replace(/'/g, "''")}'!$A$1:$${col(s.rows[0].length-1)}$${s.filterRows || s.rows.length}</definedName>` : '').join('')}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`.replace('<definedNames></definedNames>', ''));
   zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
-  // styles: 0 default, 1 header (bold, light green fill, wrap), 2 wrapped text, 3 number 0.00, 4 number 0.0
-  zip.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.00"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEDE6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF1D6A55"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  // styles: 0 default, 1 header, 2 wrapped text, 3 number 0.00, 4 number 0.0, 5-7 bold on green (label, 0.00, 0.0), 8 note on green
+  zip.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.00"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEDE6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF1D6A55"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="165" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   sheets.forEach((s, i) => {
     const ncol = Math.max(1, ...s.rows.map(r => r.length));
     const rows = s.rows.map((r, ri) => `<row r="${ri+1}">${r.map((v, ci) => {
-      const ref = col(ci) + (ri+1), st = ri === 0 && s.header ? 1 : (s.styles?.[ci] || 0), sa = st ? ` s="${st}"` : '';
-      if(v == null || v === '') return '';
+      const ref = col(ci) + (ri+1), obj = v != null && typeof v === 'object', st = ri === 0 && s.header ? 1 : ((obj && v.s) || s.styles?.[ci] || 0), sa = st ? ` s="${st}"` : '';
+      if(obj && v.f == null) v = v.v;
+      if(v == null || v === ''){ return obj && st ? `<c r="${ref}"${sa}/>` : ''; }
       if(typeof v === 'object') return `<c r="${ref}"${sa}><f>${xml(v.f)}</f>${v.v != null && isFinite(v.v) ? `<v>${v.v}</v>` : ''}</c>`;
       if(typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${sa}><v>${v}</v></c>`;
       return `<c r="${ref}" t="inlineStr"${sa}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
     }).join('')}</row>`).join('');
     const pane = s.header && s.rows.length > 1 ? `<sheetViews><sheetView workbookViewId="0"${i===0?' tabSelected="1"':''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>` : `<sheetViews><sheetView workbookViewId="0"/></sheetViews>`;
     const cols = s.widths ? `<cols>${s.widths.map((w, ci) => `<col min="${ci+1}" max="${ci+1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
-    const af = s.autofilter && s.rows.length > 1 ? `<autoFilter ref="A1:${col(ncol-1)}${s.rows.length}"/>` : '';
+    const af = s.autofilter && s.rows.length > 1 ? `<autoFilter ref="A1:${col(s.rows[0].length-1)}${s.filterRows || s.rows.length}"/>` : '';
     zip.file(`xl/worksheets/sheet${i+1}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${col(ncol-1)}${Math.max(1, s.rows.length)}"/>${pane}<sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${af}</worksheet>`);
   });
   return zip.generateAsync({type:'blob', compression:'DEFLATE', mimeType: MIME.xlsx});
 }
 function workbookSheets(list){
-  const B = state.behaviors;
-  const head = ['Date','Start time',MODES[state.mode].label,'Setting / activity','Observer','Session length (min)'];
-  const styles = {5:3};
-  B.forEach(b => { if(b.type === 'freq'){ styles[head.length+1] = 3; head.push(`${b.name}: count`, `${b.name}: rate per min`); }
-    else { styles[head.length+1] = 3; styles[head.length+2] = 4; head.push(`${b.name}: episodes`, `${b.name}: minutes`, `${b.name}: % of session`); } });
-  styles[head.length] = 2; head.push('Notes');
+  const B = state.behaviors, M = state.mode;
   const L = n => { let s = ''; n++; while(n){ const m = (n-1) % 26; s = String.fromCharCode(65+m) + s; n = Math.floor((n-1)/26); } return s; };
-  const rows = [head];
-  list.forEach((s, i) => { const R = i + 2, len = s.durationSec/60, lenRef = 'F' + R;
-    const row = [s.date, s.time, s.student, s.setting, s.observer, r2(len)];
+  const nS = tr('x.s.sessions'), q = `'${nS.replace(/'/g, "''")}'!`;
+  const n = list.length, last = n + 2, TOT = n + 3, AVG = n + 4;   // row n+2 is left empty so rows you add there are counted
+  const head = [tr('x.date'), tr('x.start'), MODES[M].label, tr('x.setting'), tr('x.observer'), tr('x.len')];
+  const styles = {5:3}, cols = [];                                  // cols: where each behavior sits in the Sessions sheet
+  B.forEach(b => { const nm = bn(b);
+    if(b.type === 'freq'){ cols.push({b, c:head.length, r:head.length+1}); styles[head.length+1] = 3; head.push(tr('x.count', {name:nm}), tr('x.rate', {name:nm})); }
+    else { cols.push({b, e:head.length, m:head.length+1, p:head.length+2}); styles[head.length+1] = 3; styles[head.length+2] = 4; head.push(tr('x.episodes', {name:nm}), tr('x.minutes', {name:nm}), tr('x.pct', {name:nm})); } });
+  const NOTES = head.length; styles[NOTES] = 2; head.push(tr('x.notes'));
+  const rows = [head], data = [];                                   // data keeps the numbers so the Total/Average rows can show correct values before Excel recalculates
+  list.forEach((s, i) => { const R = i + 2, len = s.durationSec/60, lenRef = 'F' + R, rec = {}; 
+    const row = [s.date, s.time, s.student, s.setting, s.observer, r2(len)]; rec[5] = r2(len);
     B.forEach(b => { const r = s.results?.[b.id] || {count:0, seconds:0};
-      if(b.type === 'freq'){ const c = L(row.length) + R; row.push(r.count, {f:`IF(${lenRef}>0,ROUND(${c}/${lenRef},2),0)`, v: len ? r2(r.count/len) : 0}); }
-      else { const m = L(row.length+1) + R; row.push(r.count, r2(r.seconds/60), {f:`IF(${lenRef}>0,ROUND(${m}/${lenRef}*100,1),0)`, v: len ? Math.round(r.seconds/60/len*1000)/10 : 0}); } });
-    row.push(s.notes || ''); rows.push(row); });
-  const ev = [['Date','Start time',MODES[state.mode].label,'Setting / activity','Time into session','Seconds','Behavior','Event']];
-  list.forEach(s => (s.events || []).forEach(e => ev.push([s.date, s.time, s.student, s.setting, fmt(e.t), e.t, behById(e.b)?.name || e.b, e.k==='tap'?'Occurred':e.k==='start'?'Started':'Stopped'])));
-  return [
-    {name:'Sessions', rows, header:true, autofilter:true, styles, widths: head.map((h, i) => i === head.length-1 ? 48 : Math.max(11, Math.min(24, h.length + 2)))},
-    {name:'Event log', rows: ev, header:true, autofilter:true, widths:[12,10,16,22,16,9,22,10]},
-    {name:'Behavior definitions', rows: [['Behavior','Recording method','Operational definition'], ...B.map(b => [b.name, b.type==='freq'?'Frequency (count)':'Duration (time)', b.def||''])], header:true, styles:{2:2}, widths:[22,18,80]},
+      if(b.type === 'freq'){ const c = L(row.length) + R, rate = len ? r2(r.count/len) : 0; rec[row.length] = r.count; rec[row.length+1] = rate; row.push(r.count, {f:`IF(${lenRef}>0,ROUND(${c}/${lenRef},2),0)`, v: rate}); }
+      else { const m = L(row.length+1) + R, pc = len ? Math.round(r.seconds/60/len*1000)/10 : 0; rec[row.length] = r.count; rec[row.length+1] = r2(r.seconds/60); rec[row.length+2] = pc;
+        row.push(r.count, r2(r.seconds/60), {f:`IF(${lenRef}>0,ROUND(${m}/${lenRef}*100,1),0)`, v: pc}); } });
+    row.push(s.notes || ''); rows.push(row); data.push(rec); });
+  // Total and Average rows. SUBTOTAL ignores rows hidden by a filter, so both follow whatever you filter.
+  const sum = ci => data.reduce((a, d) => a + (d[ci] || 0), 0), avg = (ci, dp) => n ? Math.round(sum(ci)/n * dp) / dp : 0;
+  const tot = [{v:tr('x.total'), s:5}, {v:null,s:5}, {v:null,s:5}, {v:null,s:5}, {v:null,s:5}], av = [{v:tr('x.average'), s:5}, {v:null,s:5}, {v:null,s:5}, {v:null,s:5}, {v:null,s:5}];
+  const rng = ci => `${L(ci)}2:${L(ci)}${last}`, T = (ci, st) => ({f:`SUBTOTAL(109,${rng(ci)})`, v: r2(sum(ci)), s:st}), A = (ci, st, dp) => ({f:`IFERROR(ROUND(SUBTOTAL(101,${rng(ci)}),${dp === 100 ? 2 : 1}),0)`, v: avg(ci, dp), s:st});
+  tot.push(T(5, 6)); av.push(A(5, 6, 100));
+  cols.forEach(o => {
+    if(o.b.type === 'freq'){ const rt = L(o.c) + TOT;
+      tot.push(T(o.c, 6), {f:`IF(F${TOT}>0,ROUND(${rt}/F${TOT},2),0)`, v: sum(5) ? r2(sum(o.c)/sum(5)) : 0, s:6});
+      av.push(A(o.c, 6, 100), A(o.r, 6, 100)); }
+    else { const mt = L(o.m) + TOT;
+      tot.push(T(o.e, 6), T(o.m, 6), {f:`IF(F${TOT}>0,ROUND(${mt}/F${TOT}*100,1),0)`, v: sum(5) ? Math.round(sum(o.m)/sum(5)*1000)/10 : 0, s:7});
+      av.push(A(o.e, 6, 100), A(o.m, 6, 100), A(o.p, 7, 10)); } });
+  tot.push({v:tr('x.note'), s:8}); av.push({v:null, s:5});
+  rows.push([]); rows.push(tot, av);
+  const widths = head.map((h, i) => i === NOTES ? 48 : Math.max(11, Math.min(24, h.length + 2)));
+  const sessionsSheet = {name:nS, rows, header:true, autofilter:true, filterRows:n + 1, styles, widths};
+
+  // Summary: one row per person, worked out from the Sessions sheet with formulas.
+  const people = [...new Set(list.map(s => s.student).filter(Boolean))].sort();
+  const sh = [MODES[M].label, tr('x.sum.sessions'), tr('x.sum.observed')];
+  B.forEach(b => { const nm = bn(b);
+    if(b.type === 'freq') sh.push(tr('x.sum.total', {name:nm}), tr('x.sum.avg', {name:nm}), tr('x.sum.rate', {name:nm}));
+    else sh.push(tr('x.sum.totalMin', {name:nm}), tr('x.sum.avgMin', {name:nm}), tr('x.sum.pct', {name:nm})); });
+  const ss = [sh], sstyles = {2:3}; B.forEach((b, i) => { sstyles[3+i*3] = 3; sstyles[4+i*3] = 3; sstyles[5+i*3] = b.type === 'freq' ? 3 : 4; });
+  const BIG = 20000, sr = c => `${q}$${L(c)}$2:$${L(c)}$${BIG}`;
+  const mk = (label, p, rowNo, isAll) => {
+    const mine = isAll ? list : list.filter(s => s.student === p), cnt = mine.length, mins = mine.reduce((a, s) => a + s.durationSec/60, 0);
+    const row = [isAll ? {v:label, s:5} : label,
+      isAll ? {f:`SUM(B2:B${rowNo-1})`, v:cnt, s:5} : {f:`COUNTIF(${sr(2)},$A${rowNo})`, v:cnt},
+      isAll ? {f:`ROUND(SUM(C2:C${rowNo-1}),2)`, v:r2(mins), s:6} : {f:`ROUND(SUMIF(${sr(2)},$A${rowNo},${sr(5)}),2)`, v:r2(mins)}];
+    B.forEach((b, i) => { const o = cols[i], a = L(3+i*3) + rowNo, bb = L(4+i*3) + rowNo;
+      const total = mine.reduce((x, s) => x + (b.type === 'freq' ? (s.results?.[b.id]?.count || 0) : (s.results?.[b.id]?.seconds || 0)/60), 0);
+      const src = b.type === 'freq' ? o.c : o.m;
+      const totF = isAll ? `ROUND(SUM(${L(3+i*3)}2:${L(3+i*3)}${rowNo-1}),2)` : `ROUND(SUMIF(${sr(2)},$A${rowNo},${sr(src)}),2)`;
+      const st1 = isAll ? 6 : (b.type === 'freq' ? 3 : 3);
+      row.push({f:totF, v:r2(total), s: isAll ? 6 : 0}, {f:`IF($B${rowNo}>0,ROUND(${a}/$B${rowNo},2),0)`, v: cnt ? r2(total/cnt) : 0, s: isAll ? 6 : 0},
+        b.type === 'freq' ? {f:`IF($C${rowNo}>0,ROUND(${a}/$C${rowNo},2),0)`, v: mins ? r2(total/mins) : 0, s: isAll ? 6 : 0}
+                          : {f:`IF($C${rowNo}>0,ROUND(${a}/$C${rowNo}*100,1),0)`, v: mins ? Math.round(total/mins*1000)/10 : 0, s: isAll ? 7 : 0}); });
+    return row; };
+  people.forEach((p, i) => ss.push(mk(p, p, i + 2, false)));
+  if(people.length) ss.push(mk(tr('x.sum.all'), null, people.length + 2, true));
+  const sumSheet = {name:tr('x.s.summary'), rows:ss, header:true, styles:sstyles, widths: sh.map((h, i) => i === 0 ? 16 : Math.max(12, Math.min(26, h.length + 2)))};
+
+  const ev = [[tr('x.date'), tr('x.start'), MODES[M].label, tr('x.setting'), tr('x.ev.time'), tr('x.ev.sec'), tr('x.ev.behavior'), tr('x.ev.event')]];
+  list.forEach(s => (s.events || []).forEach(e => { const b = behById(e.b); ev.push([s.date, s.time, s.student, s.setting, fmt(e.t), e.t, b ? bn(b) : e.b, e.k==='tap'?tr('x.ev.occurred'):e.k==='start'?tr('x.ev.started'):tr('x.ev.stopped')]); }));
+  return [ sessionsSheet, sumSheet,
+    {name:tr('x.s.events'), rows: ev, header:true, autofilter:true, widths:[12,10,16,22,16,9,22,10]},
+    {name:tr('x.s.defs'), rows: [[tr('x.d.behavior'), tr('x.d.method'), tr('x.d.def')], ...B.map(b => [bn(b), b.type==='freq'?tr('x.d.freq'):tr('x.d.dur'), bd(b)])], header:true, styles:{2:2}, widths:[22,18,80]},
   ];
 }
 $('#bExport').addEventListener('click', async () => {
-  if(!window.JSZip){ toast('The app did not load fully. Reload it while online.'); return; }
+  if(!window.JSZip){ toast(tr('toast.noLib')); return; }
   const f = $('#dStudent').value, list = sorted(cur().filter(s => !f || s.student === f));
-  if(!list.length){ toast('No sessions to export yet'); return; }
+  if(!list.length){ toast(tr('toast.noSessions')); return; }
   try { offerFile(`${state.mode}-observations${f ? '-' + f.replace(/[^\w.-]+/g,'_').replace(/^[._-]+|[._-]+$/g,'') : ''}-${today()}.xlsx`, buildXlsx(workbookSheets(list))); }
-  catch(e){ console.warn(e); toast('Could not build the Excel file'); }
+  catch(e){ console.warn(e); toast(tr('toast.xlsxFail')); }
 });
 
 /* ---------- graphs ---------- */
@@ -833,20 +1148,20 @@ function renderGraphs(){
   let trend = '—';
   if(first && list.length >= 2){ const a = rate(list[0], first), z = rate(list[list.length-1], first); trend = `${a.toFixed(2)} → ${z.toFixed(2)}`; }
   $('#stats').innerHTML = `
-    <div class="stat"><span class="label">Sessions</span><b>${list.length}</b></div>
-    <div class="stat"><span class="label">Time observed</span><b>${fmt(total)}</b></div>
-    <div class="stat"><span class="label">Dates</span><b style="font-size:1.05rem">${list.length ? esc(list[0].date.slice(5)) + ' to ' + esc(list[list.length-1].date.slice(5)) : '—'}</b></div>
-    <div class="stat"><span class="label">${first ? esc(first.name) + ', first → latest' : 'Rate'}</span><b style="font-size:1.15rem">${trend}<span class="muted" style="font-size:.8rem"> /min</span></b></div>`;
+    <div class="stat"><span class="label">${tr('stat.sessions')}</span><b>${list.length}</b></div>
+    <div class="stat"><span class="label">${tr('stat.time')}</span><b>${fmt(total)}</b></div>
+    <div class="stat"><span class="label">${tr('stat.dates')}</span><b style="font-size:1.05rem">${list.length ? esc(list[0].date.slice(5)) + tr('stat.to') + esc(list[list.length-1].date.slice(5)) : '—'}</b></div>
+    <div class="stat"><span class="label">${first ? esc(tr('stat.trend', {name: bn(first)})) : tr('stat.rate')}</span><b style="font-size:1.15rem">${trend}<span class="muted" style="font-size:.8rem">${tr('stat.perMin')}</span></b></div>`;
   const labels = list.map(s => s.date.slice(5).replace('-','/') + (list.filter(x => x.date === s.date).length > 1 ? ' ' + s.time : ''));
-  const ds = (b, fn) => ({label:b.name, data:list.map(s => fn(s,b)), borderColor:b.color, backgroundColor:b.color, tension:0, pointRadius:4, pointHoverRadius:6, borderWidth:2.5});
+  const ds = (b, fn) => ({label:bn(b), data:list.map(s => fn(s,b)), borderColor:b.color, backgroundColor:b.color, tension:0, pointRadius:4, pointHoverRadius:6, borderWidth:2.5});
   $('#pRate').hidden = !F.length; $('#pPct').hidden = !D.length; $('#pSet').hidden = !F.length;
-  if(F.length) mkChart('rate', $('#cRate'), {type:'line', yTitle:'Per minute', data:{labels, datasets:F.map(b => ds(b, rate))}});
-  if(D.length) mkChart('pct', $('#cPct'), {type:'line', yTitle:'% of session', yMax:100, data:{labels, datasets:D.map(b => ds(b, pct))}});
+  if(F.length) mkChart('rate', $('#cRate'), {type:'line', yTitle:tr('chart.y.perMin'), data:{labels, datasets:F.map(b => ds(b, rate))}});
+  if(D.length) mkChart('pct', $('#cPct'), {type:'line', yTitle:tr('chart.y.pct'), yMax:100, data:{labels, datasets:D.map(b => ds(b, pct))}});
   if(F.length){
-    const settings = [...new Set(all.map(s => s.setting || 'Not recorded'))];
-    const avg = (b, st) => { const ss = all.filter(s => (s.setting||'Not recorded') === st); const mins = ss.reduce((a,s) => a + s.durationSec/60, 0);
+    const NR = tr('chart.notRecorded'), settings = [...new Set(all.map(s => s.setting || NR))];
+    const avg = (b, st) => { const ss = all.filter(s => (s.setting||NR) === st); const mins = ss.reduce((a,s) => a + s.durationSec/60, 0);
       return mins ? r2(ss.reduce((a,s) => a + (s.results?.[b.id]?.count||0), 0)/mins) : 0; };
-    mkChart('set', $('#cSet'), {type:'bar', yTitle:'Per minute', data:{labels:settings, datasets:F.map(b => ({label:b.name, data:settings.map(st => avg(b,st)), backgroundColor:b.color, borderRadius:4, maxBarThickness:48}))}});
+    mkChart('set', $('#cSet'), {type:'bar', yTitle:tr('chart.y.perMin'), data:{labels:settings, datasets:F.map(b => ({label:bn(b), data:settings.map(st => avg(b,st)), backgroundColor:b.color, borderRadius:4, maxBarThickness:48}))}});
   }
 }
 $('#gStudent').addEventListener('change', () => { $('#gSetting').value = ''; refreshLists(); renderGraphs(); });
@@ -864,46 +1179,50 @@ new MutationObserver(rerenderTheme).observe(document.documentElement, {attribute
 function renderSetup(){
   $('#behList').innerHTML = state.behaviors.map(b => `
     <div class="beh" data-id="${esc(b.id)}">
-      <input type="color" data-k="color" value="${esc(b.color)}" aria-label="Color for ${esc(b.name)}">
-      <label class="field"><span class="label">Name</span><input data-k="name" value="${esc(b.name)}"></label>
-      <label class="field ty"><span class="label">Recording method</span><select data-k="type"><option value="freq" ${b.type==='freq'?'selected':''}>Frequency (count)</option><option value="dur" ${b.type==='dur'?'selected':''}>Duration (time)</option></select></label>
-      <div class="del" style="align-self:end"><button class="btn ghost danger" data-delb>Remove</button></div>
-      <label class="field def"><span class="label">Operational definition</span><input data-k="def" value="${esc(b.def||'')}" placeholder="What exactly counts as this behavior? When does it start and stop?"></label>
+      <input type="color" data-k="color" value="${esc(b.color)}" aria-label="${esc(tr('beh.color', {name: bn(b)}))}">
+      <label class="field"><span class="label">${tr('beh.name')}</span><input data-k="name" value="${esc(bn(b))}"></label>
+      <label class="field ty"><span class="label">${tr('beh.method')}</span><select data-k="type"><option value="freq" ${b.type==='freq'?'selected':''}>${tr('beh.freq')}</option><option value="dur" ${b.type==='dur'?'selected':''}>${tr('beh.dur')}</option></select></label>
+      <div class="del" style="align-self:end"><button class="btn ghost danger" data-delb>${tr('btn.remove')}</button></div>
+      <label class="field def"><span class="label">${tr('beh.def')}</span><input data-k="def" value="${esc(bd(b))}" placeholder="${esc(tr('beh.defPh'))}"></label>
     </div>`).join('');
 }
 $('#behList').addEventListener('change', e => {
   const k = e.target.dataset.k; if(!k) return;
-  if(rec){ toast('Finish the current session before changing behaviors'); renderSetup(); return; }
-  const b = behById(e.target.closest('.beh').dataset.id); b[k] = e.target.value.trim() || (k==='name' ? 'Unnamed behavior' : '');
+  if(rec){ toast(tr('toast.finishBeh')); renderSetup(); return; }
+  const b = behById(e.target.closest('.beh').dataset.id), val = e.target.value.trim();
+  // Only store a change. A built-in name shown in Chinese and left untouched stays the built-in one.
+  if(k === 'name' && val === bn(b)) return; if(k === 'def' && val === bd(b)) return;
+  b[k] = val || (k==='name' ? tr('beh.unnamed') : '');
   saveConfig(); renderTiles(); renderRecordLive(); renderData();
 });
 $('#behList').addEventListener('click', e => {
   const btn = e.target.closest('[data-delb]'); if(!btn) return;
-  if(rec){ toast('Finish the current session before changing behaviors'); return; }
-  if(!btn.classList.contains('confirm')){ btn.classList.add('confirm'); btn.textContent = 'Confirm'; setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = 'Remove'; }, 3000); return; }
+  if(rec){ toast(tr('toast.finishBeh')); return; }
+  if(!btn.classList.contains('confirm')){ btn.classList.add('confirm'); btn.textContent = tr('btn.confirm'); setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = tr('btn.remove'); }, 3000); return; }
   const id = btn.closest('.beh').dataset.id; state.behaviors = state.behaviors.filter(b => b.id !== id);
-  saveConfig(); renderEverything(); toast('Behavior removed. Past counts stay in saved sessions.');
+  saveConfig(); renderEverything(); toast(tr('toast.behRemoved'));
 });
 $('#bAddBeh').addEventListener('click', () => {
-  if(rec){ toast('Finish the current session before changing behaviors'); return; }
+  if(rec){ toast(tr('toast.finishBeh')); return; }
   const used = state.behaviors.map(b => b.color);
-  state.behaviors.push({id:newId('b-'), name:'New behavior', type:'freq', color: COLORS.find(c => !used.includes(c)) || COLORS[state.behaviors.length % COLORS.length], def:''});
+  state.behaviors.push({id:newId('b-'), name:tr('beh.new'), type:'freq', color: COLORS.find(c => !used.includes(c)) || COLORS[state.behaviors.length % COLORS.length], def:''});
   saveConfig(); renderEverything(); const last = $('#behList .beh:last-child input[data-k="name"]'); last?.focus(); last?.select();
 });
 
 /* ---------- boot ---------- */
 function applyModeLabels(){
+  applyStatic(); $('#langBtn').textContent = tr('lang.switch'); applyStore();
   const M = MODES[state.mode];
   document.documentElement.dataset.mode = state.mode;
   $('#lblSubject').textContent = M.label; $('#lblDSubject').textContent = M.label; $('#lblGSubject').textContent = M.label;
   $('#mStudent').placeholder = M.ph; $('#mNotes').placeholder = M.notes;
-  $('#setupTitle').textContent = `Behaviors to record (${M.label.toLowerCase()} observations)`; $('#setupIntro').innerHTML = M.intro;
+  $('#setupTitle').textContent = tr('setup.title', {who: tr('mode.' + state.mode + '.lower')}); $('#setupIntro').innerHTML = M.intro;
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
 }
 function renderEverything(){ applyModeLabels(); renderTiles(); renderRecord(); refreshLists(); renderData(); renderSetup(); renderGraphs(); }
 document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
   const m = b.dataset.mode; if(m === state.mode) return;
-  if(rec){ toast('Finish or discard the current session before switching'); return; }
+  if(rec){ toast(tr('toast.switch')); return; }
   state.mode = m; lsSet('bol-mode', m);
   $('#mStudent').value = ''; $('#gStudent').innerHTML = ''; $('#dStudent').innerHTML = '';
   applyExamples(); renderEverything();
@@ -917,8 +1236,10 @@ if(draft && draft.events?.length){
 const obs = lsGet('bol-observer'); if(obs && !$('#mObserver').value) $('#mObserver').value = obs;
 $('#mObserver').addEventListener('change', e => lsSet('bol-observer', e.target.value.trim()));
 ['#mStudent','#mSetting','#mNotes'].forEach(s => $(s).addEventListener('change', saveDraft));
-$('#appVer').textContent = APP_VERSION;
 applyExamples(); renderEverything();
+$('#langBtn').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; lsSet('bol-lang', lang);
+  $('#gStudent').innerHTML = ''; $('#dStudent').innerHTML = '';
+  applyExamples(); renderEverything(); renderInstall(); updateBackupInfo(); });
 initStore();
 
 /* ---------- install + offline ---------- */
@@ -928,27 +1249,24 @@ let installEvt = null;
 const inApp = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|WhatsApp|Snapchat|TikTok|; wv\)/i.test(ua);
 const BANNER_KEY = 'bol-install-hidden';
 function renderBanner(){
-  const bn = $('#installBanner'), hidden = lsGet(BANNER_KEY) && Date.now() - lsGet(BANNER_KEY) < 14*86400000;
+  const ban = $('#installBanner'), hidden = lsGet(BANNER_KEY) && Date.now() - lsGet(BANNER_KEY) < 14*86400000;
   $('#inAppWarn').hidden = !inApp || standalone;
-  if(standalone || inApp || hidden || !(isTouch || installEvt)){ bn.hidden = true; return; }
-  bn.hidden = false; $('#ibInstall').hidden = !installEvt;
-  $('#ibText').innerHTML = installEvt ? '<b>Install this app</b> on your phone so it opens like a normal app and works without internet.'
-    : isIOS ? '<b>Install this app first.</b> Tap the <b>Share</b> button (the square with an arrow, at the bottom of Safari), then <b>Add to Home Screen</b>. Always record in the installed app, because the browser and the installed app keep separate data.'
-    : '<b>Install this app first.</b> Tap the browser menu (⋮), then <b>Install app</b> or <b>Add to Home screen</b>.';
+  if(standalone || inApp || hidden || !(isTouch || installEvt)){ ban.hidden = true; return; }
+  ban.hidden = false; $('#ibInstall').hidden = !installEvt;
+  $('#ibText').innerHTML = tr(installEvt ? 'ib.install' : isIOS ? 'ib.ios' : 'ib.android');
 }
 $('#ibClose').addEventListener('click', () => { lsSet(BANNER_KEY, Date.now()); renderBanner(); });
 $('#ibInstall').addEventListener('click', () => $('#bInstall').click());
 function renderInstall(){
   renderBanner();
   const t = $('#installText'), b = $('#bInstall');
-  if(standalone){ t.textContent = 'The app is installed on this device and works without internet.'; b.hidden = true; return; }
-  if(installEvt){ t.textContent = 'Add the app to this device. It then opens in its own window and works without internet.'; b.hidden = false; return; }
+  if(standalone){ t.textContent = tr('inst.standalone'); b.hidden = true; return; }
+  if(installEvt){ t.textContent = tr('inst.prompt'); b.hidden = false; return; }
   b.hidden = true;
-  t.textContent = isIOS ? 'On iPhone or iPad: open this page in Safari, tap the Share button, then tap “Add to Home Screen”.'
-    : 'In Chrome or Edge: use the install icon at the right of the address bar, or the browser menu → “Install app”. On Android: menu → “Add to Home screen”.';
+  t.textContent = tr(isIOS ? 'inst.ios' : 'inst.other');
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
-window.addEventListener('appinstalled', () => { installEvt = null; toast('Installed. Open Behavior Log from your home screen or apps.'); renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast(tr('inst.toast')); renderInstall(); });
 $('#bInstall').addEventListener('click', async () => { if(!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; renderInstall(); });
 renderInstall();
 
@@ -957,7 +1275,7 @@ if('serviceWorker' in navigator && location.protocol !== 'file:'){
   navigator.serviceWorker.addEventListener('controllerchange', () => { if(reloading) return; reloading = true; location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg => {
     const offer = w => { if(!w) return; $('#updNotice').hidden = false; $('#bUpdate').onclick = () => {
-      if(rec){ toast('Finish the current session first, then update'); return; } w.postMessage('SKIP_WAITING'); }; };
+      if(rec){ toast(tr('toast.finishUpdate')); return; } w.postMessage('SKIP_WAITING'); }; };
     if(reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if(w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
     setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);

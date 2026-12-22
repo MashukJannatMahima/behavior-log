@@ -9,6 +9,13 @@ An installable app for observers and special education teachers. It records how 
 
 ---
 
+## What's new in version 1.2.0
+
+- **Chinese / English switch.** The button at the top right (中文 / English) changes the whole app: screens, messages, graphs, example data and the Excel file. It starts in Chinese on phones set to Chinese, and remembers your choice. The built-in behavior names and definitions are translated too. Anything you typed yourself stays exactly as you typed it.
+- **Excel totals and averages.** The Sessions sheet now ends with a **Total** row and an **Average** row. They are live formulas, so if you edit a number in Excel or filter the table, they update. A new **Summary** sheet gives one row per person (number of sessions, total counts or minutes, averages per session, overall rate per minute and % of time) plus an **All** row.
+
+**To update the live app on GitHub:** open your repository, choose Add file, then Upload files, and drop in the new `index.html` and `sw.js` (same names, they replace the old ones). Commit. Teachers will see an "Update now" bar the next time they open the app.
+
 ## Part 1: Put the app online (do this once)
 
 Teachers need a web address to install the app from. Any free static hosting works. The app is just these files, with no server code:

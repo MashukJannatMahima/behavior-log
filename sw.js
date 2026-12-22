@@ -1,6 +1,6 @@
 /* Behavior Observation Log: offline support.
    When you change any app file, raise VERSION so teachers get the update. */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = 'behavior-log-' + VERSION;
 const FILES = [
   './',
